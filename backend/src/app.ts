@@ -1,0 +1,36 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { env } from './config/env';
+import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
+import authRoutes from './modules/auth/auth.routes';
+import areasRoutes from './modules/areas/areas.routes';
+import usersRoutes from './modules/users/users.routes';
+import amenitiesRoutes from './modules/amenities/amenities.routes';
+import listingsRoutes from './modules/listings/listings.routes';
+import uploadsRoutes from './modules/uploads/uploads.routes';
+
+export const app = express();
+
+// Khi chạy sau proxy (Render, Vercel, Nginx) cần bật để rate limit lấy đúng IP người dùng
+app.set('trust proxy', 1);
+
+app.use(helmet());
+app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.use(express.json({ limit: '1mb' }));
+
+app.get('/health', (_req, res) => {
+  res.json({ success: true, data: { status: 'ok' } });
+});
+
+// ---- Gắn các module (thêm module mới ở đây) ----
+const API = '/api/v1';
+app.use(`${API}/auth`, authRoutes);
+app.use(API, usersRoutes);
+app.use(API, areasRoutes);
+app.use(API, amenitiesRoutes);
+app.use(API, listingsRoutes);
+app.use(API, uploadsRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);

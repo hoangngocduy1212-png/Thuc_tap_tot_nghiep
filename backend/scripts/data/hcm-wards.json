@@ -1,0 +1,1944 @@
+[
+  {
+    "code": "26732",
+    "name": "Đặc khu Côn Đảo",
+    "type": "dac_khu",
+    "aliases": [
+      "huyện Côn Đảo",
+      "Côn Đảo"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27316",
+    "name": "Phường An Đông",
+    "type": "phuong",
+    "aliases": [
+      "Phường 5",
+      "Phường 7",
+      "Phường 9",
+      "Quận 5"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26878",
+    "name": "Phường An Hội Đông",
+    "type": "phuong",
+    "aliases": [
+      "Phường 15",
+      "Phường 16",
+      "Gò Vấp"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26882",
+    "name": "Phường An Hội Tây",
+    "type": "phuong",
+    "aliases": [
+      "Phường 12",
+      "Phường 14",
+      "Gò Vấp"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27094",
+    "name": "Phường An Khánh",
+    "type": "phuong",
+    "aliases": [
+      "Thủ Thiêm",
+      "An Phú",
+      "Thủ Đức",
+      "An Lợi Đông",
+      "Thảo Điền",
+      "An Khánh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27460",
+    "name": "Phường An Lạc",
+    "type": "phuong",
+    "aliases": [
+      "Bình Trị Đông B",
+      "Bình Tân"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26876",
+    "name": "Phường An Nhơn",
+    "type": "phuong",
+    "aliases": [
+      "Phường 5",
+      "Phường 6",
+      "Gò Vấp"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25975",
+    "name": "Phường An Phú",
+    "type": "phuong",
+    "aliases": [
+      "An Phú",
+      "Bình Chuẩn",
+      "Thuận An"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26767",
+    "name": "Phường An Phú Đông",
+    "type": "phuong",
+    "aliases": [
+      "Thạnh Lộc",
+      "An Phú Đông",
+      "Quận 12"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26560",
+    "name": "Phường Bà Rịa",
+    "type": "phuong",
+    "aliases": [
+      "Phước Trung",
+      "Bà Rịa"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27154",
+    "name": "Phường Bàn Cờ",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 2",
+      "Phường 3",
+      "Phường 5",
+      "Phường 4",
+      "Quận 3"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26983",
+    "name": "Phường Bảy Hiền",
+    "type": "phuong",
+    "aliases": [
+      "Phường 10",
+      "Phường 11",
+      "Phường 12",
+      "Tân Bình"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25813",
+    "name": "Phường Bến Cát",
+    "type": "phuong",
+    "aliases": [
+      "Tân Hưng",
+      "huyện Bàu Bàng",
+      "Lai Hưng",
+      "Mỹ Phước",
+      "Bến Cát"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26743",
+    "name": "Phường Bến Thành",
+    "type": "phuong",
+    "aliases": [
+      "Bến Thành",
+      "Phạm Ngũ Lão",
+      "Cầu Ông Lãnh",
+      "Nguyễn Thái Bình",
+      "Quận 1"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25915",
+    "name": "Phường Bình Cơ",
+    "type": "phuong",
+    "aliases": [
+      "Bình Mỹ",
+      "huyện Bắc Tân Uyên",
+      "Hội Nghĩa",
+      "Tân Uyên"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "25760",
+    "name": "Phường Bình Dương",
+    "type": "phuong",
+    "aliases": [
+      "Phú Mỹ",
+      "Thủ Dầu Một"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27424",
+    "name": "Phường Bình Đông",
+    "type": "phuong",
+    "aliases": [
+      "Phường 6",
+      "Phường 7",
+      "An Phú Tây",
+      "Phường 5",
+      "Quận 8"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25987",
+    "name": "Phường Bình Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Bình Hòa",
+      "Vĩnh Phú",
+      "Thuận An"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27439",
+    "name": "Phường Bình Hưng Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Bình Hưng Hòa",
+      "Sơn Kỳ",
+      "Bình Hưng Hòa A",
+      "Bình Tân"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26905",
+    "name": "Phường Bình Lợi Trung",
+    "type": "phuong",
+    "aliases": [
+      "Phường 5",
+      "Phường 11",
+      "Phường 13",
+      "Bình Thạnh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27364",
+    "name": "Phường Bình Phú",
+    "type": "phuong",
+    "aliases": [
+      "Phường 10",
+      "Phường 11",
+      "Phường 16",
+      "Quận 6"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26911",
+    "name": "Phường Bình Quới",
+    "type": "phuong",
+    "aliases": [
+      "Phường 27",
+      "Phường 28",
+      "Bình Thạnh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27442",
+    "name": "Phường Bình Tân",
+    "type": "phuong",
+    "aliases": [
+      "Bình Hưng Hòa B",
+      "Bình Trị Đông A",
+      "Tân Tạo",
+      "Bình Tân"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27367",
+    "name": "Phường Bình Tây",
+    "type": "phuong",
+    "aliases": [
+      "Phường 2",
+      "Phường 9",
+      "Quận 6"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26929",
+    "name": "Phường Bình Thạnh",
+    "type": "phuong",
+    "aliases": [
+      "Phường 12",
+      "Phường 14",
+      "Phường 26",
+      "Bình Thạnh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27232",
+    "name": "Phường Bình Thới",
+    "type": "phuong",
+    "aliases": [
+      "Phường 3",
+      "Phường 10",
+      "Phường 8",
+      "Quận 11"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27373",
+    "name": "Phường Bình Tiên",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 7",
+      "Phường 8",
+      "Quận 6"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27448",
+    "name": "Phường Bình Trị Đông",
+    "type": "phuong",
+    "aliases": [
+      "Bình Trị Đông",
+      "Bình Hưng Hòa A",
+      "Bình Trị Đông A",
+      "Bình Tân"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27097",
+    "name": "Phường Bình Trưng",
+    "type": "phuong",
+    "aliases": [
+      "Bình Trưng Đông",
+      "Bình Trưng Tây",
+      "An Phú",
+      "Thủ Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27112",
+    "name": "Phường Cát Lái",
+    "type": "phuong",
+    "aliases": [
+      "Thạnh Mỹ Lợi",
+      "Cát Lái",
+      "Thủ Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27058",
+    "name": "Phường Cầu Kiệu",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 2",
+      "Phường 7",
+      "Phường 15",
+      "Phú Nhuận"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26758",
+    "name": "Phường Cầu Ông Lãnh",
+    "type": "phuong",
+    "aliases": [
+      "Nguyễn Cư Trinh",
+      "Cầu Ông Lãnh",
+      "Quận 1"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25771",
+    "name": "Phường Chánh Hiệp",
+    "type": "phuong",
+    "aliases": [
+      "Định Hòa",
+      "Tương Bình Hiệp",
+      "Hiệp An",
+      "Chánh Mỹ",
+      "Thủ Dầu Một"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27418",
+    "name": "Phường Chánh Hưng",
+    "type": "phuong",
+    "aliases": [
+      "Phường 4",
+      "Hưng Phú",
+      "Phường 5",
+      "Quận 8"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25837",
+    "name": "Phường Chánh Phú Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Chánh Phú Hòa",
+      "Hưng Hòa",
+      "Bến Cát"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27343",
+    "name": "Phường Chợ Lớn",
+    "type": "phuong",
+    "aliases": [
+      "Phường 11",
+      "Phường 12",
+      "Phường 13",
+      "Phường 14",
+      "Quận 5"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27301",
+    "name": "Phường Chợ Quán",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 2",
+      "Phường 4",
+      "Quận 5"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25942",
+    "name": "Phường Dĩ An",
+    "type": "phuong",
+    "aliases": [
+      "An Bình",
+      "Dĩ An",
+      "Tân Đông Hiệp"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27169",
+    "name": "Phường Diên Hồng",
+    "type": "phuong",
+    "aliases": [
+      "Phường 6",
+      "Phường 8",
+      "Phường 14",
+      "Quận 10"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25951",
+    "name": "Phường Đông Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Bình An",
+      "Dĩ An"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26791",
+    "name": "Phường Đông Hưng Thuận",
+    "type": "phuong",
+    "aliases": [
+      "Tân Thới Nhất",
+      "Quận 12"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27043",
+    "name": "Phường Đức Nhuận",
+    "type": "phuong",
+    "aliases": [
+      "Phường 4",
+      "Phường 5",
+      "Phường 9",
+      "Phú Nhuận"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26944",
+    "name": "Phường Gia Định",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 2",
+      "Phường 7",
+      "Phường 17",
+      "Bình Thạnh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26884",
+    "name": "Phường Gò Vấp",
+    "type": "phuong",
+    "aliases": [
+      "Phường 10",
+      "Phường 17",
+      "Gò Vấp"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26890",
+    "name": "Phường Hạnh Thông",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 3",
+      "Gò Vấp"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26809",
+    "name": "Phường Hiệp Bình",
+    "type": "phuong",
+    "aliases": [
+      "Hiệp Bình Chánh",
+      "Hiệp Bình Phước",
+      "Linh Đông",
+      "Thủ Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27211",
+    "name": "Phường Hòa Bình",
+    "type": "phuong",
+    "aliases": [
+      "Phường 5",
+      "Phường 14",
+      "Quận 11"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27163",
+    "name": "Phường Hòa Hưng",
+    "type": "phuong",
+    "aliases": [
+      "Phường 12",
+      "Phường 13",
+      "Phường 15",
+      "Phường 14",
+      "Quận 10"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25849",
+    "name": "Phường Hòa Lợi",
+    "type": "phuong",
+    "aliases": [
+      "Tân Định",
+      "Hòa Lợi",
+      "Bến Cát"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27265",
+    "name": "Phường Khánh Hội",
+    "type": "phuong",
+    "aliases": [
+      "Phường 8",
+      "Phường 9",
+      "Phường 2",
+      "Phường 4",
+      "Phường 15",
+      "Quận 4"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25966",
+    "name": "Phường Lái Thiêu",
+    "type": "phuong",
+    "aliases": [
+      "Bình Nhâm",
+      "Lái Thiêu",
+      "Vĩnh Phú",
+      "Thuận An"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26800",
+    "name": "Phường Linh Xuân",
+    "type": "phuong",
+    "aliases": [
+      "Linh Trung",
+      "Linh Xuân",
+      "Linh Tây",
+      "Thủ Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26833",
+    "name": "Phường Long Bình",
+    "type": "phuong",
+    "aliases": [
+      "Long Bình",
+      "Long Thạnh Mỹ",
+      "Thủ Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26566",
+    "name": "Phường Long Hương",
+    "type": "phuong",
+    "aliases": [
+      "Tân Hưng",
+      "Kim Dinh",
+      "Long Hương",
+      "Bà Rịa"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "25840",
+    "name": "Phường Long Nguyên",
+    "type": "phuong",
+    "aliases": [
+      "An Điền",
+      "Long Nguyên",
+      "Mỹ Phước",
+      "Bến Cát"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26857",
+    "name": "Phường Long Phước",
+    "type": "phuong",
+    "aliases": [
+      "Trường Thạnh",
+      "Long Phước",
+      "Thủ Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26860",
+    "name": "Phường Long Trường",
+    "type": "phuong",
+    "aliases": [
+      "Phú Hữu",
+      "Long Trường",
+      "Thủ Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27238",
+    "name": "Phường Minh Phụng",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 7",
+      "Phường 16",
+      "Quận 11"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27142",
+    "name": "Phường Nhiêu Lộc",
+    "type": "phuong",
+    "aliases": [
+      "Phường 9",
+      "Phường 11",
+      "Phường 12",
+      "Phường 14",
+      "Quận 3"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25768",
+    "name": "Phường Phú An",
+    "type": "phuong",
+    "aliases": [
+      "Tân An",
+      "Phú An",
+      "Hiệp An",
+      "Thủ Dầu Một"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27427",
+    "name": "Phường Phú Định",
+    "type": "phuong",
+    "aliases": [
+      "Phường 14",
+      "Phường 15",
+      "Xóm Củi",
+      "Phường 16",
+      "Quận 8"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27349",
+    "name": "Phường Phú Lâm",
+    "type": "phuong",
+    "aliases": [
+      "Phường 12",
+      "Phường 13",
+      "Phường 14",
+      "Quận 6"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25750",
+    "name": "Phường Phú Lợi",
+    "type": "phuong",
+    "aliases": [
+      "Phú Hòa",
+      "Phú Lợi",
+      "Hiệp Thành",
+      "Thủ Dầu Một"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26704",
+    "name": "Phường Phú Mỹ",
+    "type": "phuong",
+    "aliases": [
+      "Phú Mỹ",
+      "Mỹ Xuân"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27073",
+    "name": "Phường Phú Nhuận",
+    "type": "phuong",
+    "aliases": [
+      "Phường 8",
+      "Phường 10",
+      "Phường 11",
+      "Phường 13",
+      "Phường 15",
+      "Phú Nhuận"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27028",
+    "name": "Phường Phú Thạnh",
+    "type": "phuong",
+    "aliases": [
+      "Hiệp Tân",
+      "Phú Thạnh",
+      "Tân Thới Hòa",
+      "Tân Phú"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27226",
+    "name": "Phường Phú Thọ",
+    "type": "phuong",
+    "aliases": [
+      "Phường 11",
+      "Phường 15",
+      "Phường 8",
+      "Quận 11"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27022",
+    "name": "Phường Phú Thọ Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Phú Thọ Hòa",
+      "Tân Thành",
+      "Tân Quý",
+      "Tân Phú"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27484",
+    "name": "Phường Phú Thuận",
+    "type": "phuong",
+    "aliases": [
+      "Phú Thuận",
+      "Phú Mỹ",
+      "Quận 7"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26848",
+    "name": "Phường Phước Long",
+    "type": "phuong",
+    "aliases": [
+      "Phước Bình",
+      "Thủ Đức",
+      "Phước Long A",
+      "Phước Long B"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26542",
+    "name": "Phường Phước Thắng",
+    "type": "phuong",
+    "aliases": [
+      "Phường 11",
+      "Phường 12",
+      "Vũng Tàu"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26536",
+    "name": "Phường Rạch Dừa",
+    "type": "phuong",
+    "aliases": [
+      "Phường 10",
+      "Thắng Nhất",
+      "Rạch Dừa",
+      "Vũng Tàu"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26740",
+    "name": "Phường Sài Gòn",
+    "type": "phuong",
+    "aliases": [
+      "Bến Nghé",
+      "Đa Kao",
+      "Nguyễn Thái Bình",
+      "Quận 1"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26803",
+    "name": "Phường Tam Bình",
+    "type": "phuong",
+    "aliases": [
+      "Bình Chiểu",
+      "Thủ Đức",
+      "Tam Phú",
+      "Tam Bình"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26572",
+    "name": "Phường Tam Long",
+    "type": "phuong",
+    "aliases": [
+      "Long Tâm",
+      "Hòa Long",
+      "Long Phước",
+      "Bà Rịa"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26526",
+    "name": "Phường Tam Thắng",
+    "type": "phuong",
+    "aliases": [
+      "Phường 7",
+      "Phường 8",
+      "Phường 9",
+      "Nguyễn An Ninh",
+      "Vũng Tàu"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26842",
+    "name": "Phường Tăng Nhơn Phú",
+    "type": "phuong",
+    "aliases": [
+      "Tân Phú",
+      "Long Thạnh Mỹ",
+      "Thủ Đức",
+      "Hiệp Phú",
+      "Tăng Nhơn Phú A",
+      "Tăng Nhơn Phú B"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27004",
+    "name": "Phường Tân Bình",
+    "type": "phuong",
+    "aliases": [
+      "Phường 13",
+      "Phường 14",
+      "Phường 15",
+      "Tân Bình"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26737",
+    "name": "Phường Tân Định",
+    "type": "phuong",
+    "aliases": [
+      "Tân Định",
+      "Đa Kao",
+      "Quận 1"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25945",
+    "name": "Phường Tân Đông Hiệp",
+    "type": "phuong",
+    "aliases": [
+      "Tân Bình",
+      "Thái Hòa",
+      "Tân Đông Hiệp",
+      "Dĩ An"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26710",
+    "name": "Phường Tân Hải",
+    "type": "phuong",
+    "aliases": [
+      "Tân Hòa",
+      "Tân Hải",
+      "Phú Mỹ"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "25920",
+    "name": "Phường Tân Hiệp",
+    "type": "phuong",
+    "aliases": [
+      "Khánh Bình",
+      "Tân Hiệp",
+      "Tân Uyên"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26995",
+    "name": "Phường Tân Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Phường 6",
+      "Phường 8",
+      "Phường 9",
+      "Tân Bình"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27475",
+    "name": "Phường Tân Hưng",
+    "type": "phuong",
+    "aliases": [
+      "Tân Phong",
+      "Quận 7",
+      "Tân Quy",
+      "Tân Kiểng",
+      "Tân Hưng"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25891",
+    "name": "Phường Tân Khánh",
+    "type": "phuong",
+    "aliases": [
+      "Thạnh Phước",
+      "Thạnh Hội",
+      "Thái Hòa",
+      "Tân Uyên"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27487",
+    "name": "Phường Tân Mỹ",
+    "type": "phuong",
+    "aliases": [
+      "Tân Phú",
+      "Phú Mỹ",
+      "Quận 7"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27031",
+    "name": "Phường Tân Phú",
+    "type": "phuong",
+    "aliases": [
+      "Phú Trung",
+      "Hòa Thạnh",
+      "Tân Thới Hòa",
+      "Tân Thành",
+      "Tân Phú"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26713",
+    "name": "Phường Tân Phước",
+    "type": "phuong",
+    "aliases": [
+      "Phước Hòa",
+      "Tân Phước",
+      "Phú Mỹ"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27007",
+    "name": "Phường Tân Sơn",
+    "type": "phuong",
+    "aliases": [
+      "Phường 15",
+      "Tân Bình"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26977",
+    "name": "Phường Tân Sơn Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 2",
+      "Phường 3",
+      "Tân Bình"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26968",
+    "name": "Phường Tân Sơn Nhất",
+    "type": "phuong",
+    "aliases": [
+      "Phường 4",
+      "Phường 5",
+      "Phường 7",
+      "Tân Bình"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27019",
+    "name": "Phường Tân Sơn Nhì",
+    "type": "phuong",
+    "aliases": [
+      "Tân Sơn Nhì",
+      "Sơn Kỳ",
+      "Tân Quý",
+      "Tân Thành",
+      "Tân Phú"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27457",
+    "name": "Phường Tân Tạo",
+    "type": "phuong",
+    "aliases": [
+      "Tân Tạo A",
+      "Tân Tạo",
+      "Tân Kiên",
+      "Bình Tân"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26725",
+    "name": "Phường Tân Thành",
+    "type": "phuong",
+    "aliases": [
+      "Hắc Dịch",
+      "Sông Xoài",
+      "Phú Mỹ"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26782",
+    "name": "Phường Tân Thới Hiệp",
+    "type": "phuong",
+    "aliases": [
+      "Hiệp Thành",
+      "Tân Thới Hiệp",
+      "Quận 12"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27478",
+    "name": "Phường Tân Thuận",
+    "type": "phuong",
+    "aliases": [
+      "Bình Thuận",
+      "Quận 7",
+      "Tân Thuận Đông",
+      "Tân Thuận Tây"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25888",
+    "name": "Phường Tân Uyên",
+    "type": "phuong",
+    "aliases": [
+      "Uyên Hưng",
+      "Bạch Đằng",
+      "Tân Lập",
+      "Tân Mỹ",
+      "Tân Uyên"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "25843",
+    "name": "Phường Tây Nam",
+    "type": "phuong",
+    "aliases": [
+      "An Tây",
+      "Thanh Tuyền",
+      "An Lập",
+      "Bến Cát"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27013",
+    "name": "Phường Tây Thạnh",
+    "type": "phuong",
+    "aliases": [
+      "Tây Thạnh",
+      "Sơn Kỳ",
+      "Tân Phú"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26956",
+    "name": "Phường Thạnh Mỹ Tây",
+    "type": "phuong",
+    "aliases": [
+      "Phường 19",
+      "Phường 22",
+      "Phường 25",
+      "Bình Thạnh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26898",
+    "name": "Phường Thông Tây Hội",
+    "type": "phuong",
+    "aliases": [
+      "Phường 8",
+      "Phường 11",
+      "Gò Vấp"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26773",
+    "name": "Phường Thới An",
+    "type": "phuong",
+    "aliases": [
+      "Thạnh Xuân",
+      "Thới An",
+      "Quận 12"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25846",
+    "name": "Phường Thới Hòa",
+    "type": "phuong",
+    "aliases": []
+  },
+  {
+    "code": "25747",
+    "name": "Phường Thủ Dầu Một",
+    "type": "phuong",
+    "aliases": [
+      "Phú Cường",
+      "Hiệp Thành",
+      "Chánh Mỹ",
+      "Thủ Dầu Một"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26824",
+    "name": "Phường Thủ Đức",
+    "type": "phuong",
+    "aliases": [
+      "Bình Thọ",
+      "Linh Tây",
+      "Linh Đông",
+      "Thủ Đức",
+      "Linh Chiểu",
+      "Trường Thọ"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25978",
+    "name": "Phường Thuận An",
+    "type": "phuong",
+    "aliases": [
+      "Hưng Định",
+      "An Thạnh",
+      "An Sơn",
+      "Thuận An"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "25969",
+    "name": "Phường Thuận Giao",
+    "type": "phuong",
+    "aliases": [
+      "Thuận Giao",
+      "Bình Chuẩn",
+      "Thuận An"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26785",
+    "name": "Phường Trung Mỹ Tây",
+    "type": "phuong",
+    "aliases": [
+      "Tân Chánh Hiệp",
+      "Trung Mỹ Tây",
+      "Quận 12"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27286",
+    "name": "Phường Vĩnh Hội",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 3",
+      "Phường 2",
+      "Phường 4",
+      "Quận 4"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25912",
+    "name": "Phường Vĩnh Tân",
+    "type": "phuong",
+    "aliases": [
+      "Vĩnh Tân",
+      "Tân Bình"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26506",
+    "name": "Phường Vũng Tàu",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 2",
+      "Phường 3",
+      "Phường 4",
+      "Phường 5",
+      "Thắng Nhì",
+      "Thắng Tam",
+      "Vũng Tàu"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27190",
+    "name": "Phường Vườn Lài",
+    "type": "phuong",
+    "aliases": [
+      "Phường 1",
+      "Phường 2",
+      "Phường 4",
+      "Phường 9",
+      "Phường 10",
+      "Quận 10"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27259",
+    "name": "Phường Xóm Chiếu",
+    "type": "phuong",
+    "aliases": [
+      "Phường 13",
+      "Phường 16",
+      "Phường 18",
+      "Phường 15",
+      "Quận 4"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27139",
+    "name": "Phường Xuân Hòa",
+    "type": "phuong",
+    "aliases": [
+      "Võ Thị Sáu",
+      "Phường 4",
+      "Quận 3"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25867",
+    "name": "Xã An Long",
+    "type": "xa",
+    "aliases": [
+      "An Linh",
+      "Phú Giáo"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27508",
+    "name": "Xã An Nhơn Tây",
+    "type": "xa",
+    "aliases": [
+      "Phú Mỹ Hưng",
+      "Củ Chi",
+      "An Phú",
+      "An Nhơn Tây"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27673",
+    "name": "Xã An Thới Đông",
+    "type": "xa",
+    "aliases": [
+      "Lý Nhơn",
+      "An Thới Đông",
+      "Cần Giờ"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27592",
+    "name": "Xã Bà Điểm",
+    "type": "xa",
+    "aliases": [
+      "Xuân Thới Thượng",
+      "Hóc Môn"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25822",
+    "name": "Xã Bàu Bàng",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Lai Uyên",
+      "Bàu Bàng"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26638",
+    "name": "Xã Bàu Lâm",
+    "type": "xa",
+    "aliases": [
+      "Tân Lâm",
+      "Bàu Lâm",
+      "Xuyên Mộc"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "25906",
+    "name": "Xã Bắc Tân Uyên",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Tân Thành",
+      "Đất Cuốc",
+      "Tân Định",
+      "Bắc Tân Uyên"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27637",
+    "name": "Xã Bình Chánh",
+    "type": "xa",
+    "aliases": [
+      "Tân Quý Tây",
+      "Bình Chánh",
+      "An Phú Tây"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26656",
+    "name": "Xã Bình Châu",
+    "type": "xa",
+    "aliases": []
+  },
+  {
+    "code": "26590",
+    "name": "Xã Bình Giã",
+    "type": "xa",
+    "aliases": [
+      "Bình Trung",
+      "Châu Đức"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27619",
+    "name": "Xã Bình Hưng",
+    "type": "xa",
+    "aliases": [
+      "Phong Phú",
+      "Bình Hưng",
+      "Phường 7",
+      "Bình Chánh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27667",
+    "name": "Xã Bình Khánh",
+    "type": "xa",
+    "aliases": [
+      "Tam Thôn Hiệp",
+      "Bình Khánh",
+      "An Thới Đông",
+      "Cần Giờ"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27610",
+    "name": "Xã Bình Lợi",
+    "type": "xa",
+    "aliases": [
+      "Lê Minh Xuân",
+      "Bình Lợi",
+      "Bình Chánh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27544",
+    "name": "Xã Bình Mỹ",
+    "type": "xa",
+    "aliases": [
+      "Bình Mỹ",
+      "huyện Củ Chi",
+      "Củ Chi",
+      "Hòa Phú",
+      "Trung An"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27664",
+    "name": "Xã Cần Giờ",
+    "type": "xa",
+    "aliases": [
+      "Long Hòa",
+      "huyện Cần Giờ",
+      "thị trấn Cần Thạnh",
+      "Cần Giờ"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26596",
+    "name": "Xã Châu Đức",
+    "type": "xa",
+    "aliases": [
+      "Cù Bị",
+      "xã Xà Bang",
+      "Châu Đức"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26728",
+    "name": "Xã Châu Pha",
+    "type": "xa",
+    "aliases": [
+      "Tóc Tiên",
+      "Châu Pha",
+      "Phú Mỹ"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27553",
+    "name": "Xã Củ Chi",
+    "type": "xa",
+    "aliases": [
+      "Tân Phú Trung",
+      "Củ Chi",
+      "Tân Thông Hội",
+      "Phước Vĩnh An"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25777",
+    "name": "Xã Dầu Tiếng",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Dầu Tiếng",
+      "Định An",
+      "Định Thành",
+      "Định Hiệp",
+      "Dầu Tiếng"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26680",
+    "name": "Xã Đất Đỏ",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Đất Đỏ",
+      "thị trấn các xã Long Tân",
+      "huyện Long Đất",
+      "Long Đất"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27568",
+    "name": "Xã Đông Thạnh",
+    "type": "xa",
+    "aliases": [
+      "Thới Tam Thôn",
+      "Hóc Môn"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27658",
+    "name": "Xã Hiệp Phước",
+    "type": "xa",
+    "aliases": [
+      "Nhơn Đức",
+      "Nhà Bè"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26647",
+    "name": "Xã Hòa Hiệp",
+    "type": "xa",
+    "aliases": []
+  },
+  {
+    "code": "26641",
+    "name": "Xã Hòa Hội",
+    "type": "xa",
+    "aliases": [
+      "Hòa Hưng",
+      "Xuyên Mộc"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27559",
+    "name": "Xã Hóc Môn",
+    "type": "xa",
+    "aliases": [
+      "Tân Hiệp",
+      "huyện Hóc Môn",
+      "Tân Xuân",
+      "Hóc Môn"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26620",
+    "name": "Xã Hồ Tràm",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Phước Bửu",
+      "Phước Tân",
+      "Phước Thuận",
+      "Xuyên Mộc"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27628",
+    "name": "Xã Hưng Long",
+    "type": "xa",
+    "aliases": [
+      "Đa Phước",
+      "Bình Chánh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26608",
+    "name": "Xã Kim Long",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Kim Long",
+      "Bàu Chinh",
+      "Láng Lớn",
+      "Châu Đức"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26659",
+    "name": "Xã Long Điền",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Long Điền",
+      "thị trấn Tam An",
+      "Long Đất"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26662",
+    "name": "Xã Long Hải",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Long Hải",
+      "Phước Tỉnh",
+      "Phước Hưng",
+      "Long Đất"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "25792",
+    "name": "Xã Long Hòa",
+    "type": "xa",
+    "aliases": [
+      "Long Tân",
+      "Long Hòa",
+      "huyện Dầu Tiếng",
+      "Minh Tân",
+      "Minh Thạnh",
+      "Dầu Tiếng"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26545",
+    "name": "Xã Long Sơn",
+    "type": "xa",
+    "aliases": []
+  },
+  {
+    "code": "25780",
+    "name": "Xã Minh Thạnh",
+    "type": "xa",
+    "aliases": [
+      "Minh Hòa",
+      "Minh Tân",
+      "Minh Thạnh",
+      "Dầu Tiếng"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "26575",
+    "name": "Xã Ngãi Giao",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Ngãi Giao",
+      "Bình Ba",
+      "Suối Nghệ",
+      "Châu Đức"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "26617",
+    "name": "Xã Nghĩa Thành",
+    "type": "xa",
+    "aliases": [
+      "Đá Bạc",
+      "Nghĩa Thành",
+      "Châu Đức"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27655",
+    "name": "Xã Nhà Bè",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Nhà Bè",
+      "thị trấn các xã Phú Xuân",
+      "Nhà Bè"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27511",
+    "name": "Xã Nhuận Đức",
+    "type": "xa",
+    "aliases": [
+      "Phạm Văn Cội",
+      "Củ Chi",
+      "Trung Lập Hạ",
+      "Nhuận Đức"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25858",
+    "name": "Xã Phú Giáo",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Phước Vĩnh",
+      "An Bình",
+      "Tam Lập",
+      "Phú Giáo"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27541",
+    "name": "Xã Phú Hòa Đông",
+    "type": "xa",
+    "aliases": [
+      "Tân Thạnh Tây",
+      "Củ Chi",
+      "Tân Thạnh Đông",
+      "Phú Hòa Đông"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26686",
+    "name": "Xã Phước Hải",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Phước Hải",
+      "thị trấn Phước Hội",
+      "Long Đất"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "25882",
+    "name": "Xã Phước Hòa",
+    "type": "xa",
+    "aliases": [
+      "Vĩnh Hòa",
+      "Phước Hòa",
+      "Tam Lập",
+      "Phú Giáo"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "25864",
+    "name": "Xã Phước Thành",
+    "type": "xa",
+    "aliases": [
+      "Tân Hiệp",
+      "huyện Phú Giáo",
+      "Phú Giáo"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27496",
+    "name": "Xã Tân An Hội",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Củ Chi",
+      "Phước Hiệp",
+      "Tân An Hội",
+      "Củ Chi",
+      "Thị trấn Củ Chi"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27595",
+    "name": "Xã Tân Nhựt",
+    "type": "xa",
+    "aliases": [
+      "thị trấn Tân Túc",
+      "Tân Nhựt",
+      "Tân Tạo A",
+      "Tân Kiên",
+      "Phường 16",
+      "Bình Chánh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27604",
+    "name": "Xã Tân Vĩnh Lộc",
+    "type": "xa",
+    "aliases": [
+      "Vĩnh Lộc B",
+      "Phạm Văn Hai",
+      "Tân Tạo",
+      "Bình Chánh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "27526",
+    "name": "Xã Thái Mỹ",
+    "type": "xa",
+    "aliases": [
+      "Trung Lập Thượng",
+      "Củ Chi",
+      "Phước Thạnh",
+      "Thái Mỹ"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "25807",
+    "name": "Xã Thanh An",
+    "type": "xa",
+    "aliases": [
+      "Thanh An",
+      "Định Hiệp",
+      "Thanh Tuyền",
+      "An Lập",
+      "Dầu Tiếng"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27676",
+    "name": "Xã Thạnh An",
+    "type": "xa",
+    "aliases": []
+  },
+  {
+    "code": "25909",
+    "name": "Xã Thường Tân",
+    "type": "xa",
+    "aliases": [
+      "Lạc An",
+      "Tân Mỹ",
+      "Bắc Tân Uyên"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "25819",
+    "name": "Xã Trừ Văn Thố",
+    "type": "xa",
+    "aliases": [
+      "Trừ Văn Thố",
+      "Cây Trường II",
+      "thị trấn Lai Uyên",
+      "Bàu Bàng"
+    ],
+    "legacyProvince": "binhduong"
+  },
+  {
+    "code": "27601",
+    "name": "Xã Vĩnh Lộc",
+    "type": "xa",
+    "aliases": [
+      "Vĩnh Lộc A",
+      "Phạm Văn Hai",
+      "Bình Chánh"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26584",
+    "name": "Xã Xuân Sơn",
+    "type": "xa",
+    "aliases": [
+      "Suối Rao",
+      "Châu Đức"
+    ],
+    "legacyProvince": "brvt"
+  },
+  {
+    "code": "27577",
+    "name": "Xã Xuân Thới Sơn",
+    "type": "xa",
+    "aliases": [
+      "Tân Thới Nhì",
+      "Hóc Môn"
+    ],
+    "legacyProvince": "hcm"
+  },
+  {
+    "code": "26632",
+    "name": "Xã Xuyên Mộc",
+    "type": "xa",
+    "aliases": [
+      "Bông Trang",
+      "Xuyên Mộc"
+    ],
+    "legacyProvince": "brvt"
+  }
+]
