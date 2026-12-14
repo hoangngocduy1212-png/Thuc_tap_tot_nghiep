@@ -22,11 +22,24 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().default(''),
 
   CLIENT_URL: z.string().url().default('http://localhost:3000'),
+  LLM_PROVIDER: z.enum(['gemini', 'openai']).default('gemini'),
+  LLM_API_KEY: z.string().default(''),
+  LLM_MODEL: z.string().trim().default(''),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(3500),
+  SEARCH_AI_DEADLINE_MS: z.coerce.number().int().positive().default(6000),
+  SEARCH_DB_RESERVE_MS: z.coerce.number().int().nonnegative().default(1500),
+  SEARCH_SCORE_WEIGHT_AMENITY: z.coerce.number().positive().default(0.4),
+  SEARCH_SCORE_WEIGHT_PRICE: z.coerce.number().positive().default(0.35),
+  SEARCH_SCORE_WEIGHT_FEATURES: z.coerce.number().positive().default(0.25),
+  SEARCH_AMENITY_MAX_DISTANCE_M: z.coerce.number().positive().default(2000),
 }).superRefine((config, ctx) => {
   if (config.NODE_ENV !== 'test') {
     for (const key of ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'] as const) {
       if (!config[key]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: `${key} là bắt buộc` });
     }
+  }
+  if (config.SEARCH_SCORE_WEIGHT_AMENITY + config.SEARCH_SCORE_WEIGHT_PRICE + config.SEARCH_SCORE_WEIGHT_FEATURES <= 0) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['SEARCH_SCORE_WEIGHT_AMENITY'], message: 'Tổng trọng số chấm điểm phải lớn hơn 0' });
   }
 });
 

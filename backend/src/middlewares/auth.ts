@@ -15,7 +15,12 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   try {
     const payload = jwt.verify(header.slice(7), env.JWT_SECRET);
     if (typeof payload === 'string' || !payload.sub) throw new Error('payload không hợp lệ');
-    req.auth = { userId: String(payload.sub), role: payload.role as Role };
+    req.auth = {
+      userId: String(payload.sub),
+      role: payload.role as Role,
+      issuedAt: typeof payload.iat === 'number' ? payload.iat : undefined,
+      authVersion: typeof payload.authVersion === 'number' ? payload.authVersion : 0,
+    };
     next();
   } catch (err) {
     if (err instanceof jwt.TokenExpiredError) {

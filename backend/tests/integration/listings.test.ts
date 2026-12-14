@@ -17,6 +17,7 @@ let AmenityType: typeof import('../../src/modules/amenities/amenityType.model').
 let Notification: typeof import('../../src/modules/notifications/notification.model').Notification;
 let AuditLog: typeof import('../../src/modules/audit/auditLog.model').AuditLog;
 let ViewHistory: typeof import('../../src/modules/history/viewHistory.model').ViewHistory;
+let SearchLog: typeof import('../../src/modules/search/searchLog.model').SearchLog;
 let seedListings: typeof import('../../scripts/seedListings').seedListings;
 
 const TEST_SECRET = 'vinrent-test-secret-for-listings';
@@ -47,7 +48,7 @@ function listingBody(ownerId: string, overrides: Record<string, unknown> = {}) {
     areaId,
     location: { type: 'Point', coordinates },
     images: [{ url: 'https://images.example.test/room.jpg', publicId: `vinrent/listings/${ownerId}/room-1` }],
-    features: ['gác', 'máy lạnh'],
+    features: ['loft', 'aircon'],
     ...overrides,
   };
 }
@@ -73,6 +74,9 @@ beforeAll(async () => {
   process.env.CLOUDINARY_CLOUD_NAME = 'test-cloud';
   process.env.CLOUDINARY_API_KEY = 'test-api-key';
   process.env.CLOUDINARY_API_SECRET = 'test-api-secret';
+  process.env.LLM_PROVIDER = 'openai';
+  process.env.LLM_API_KEY = 'test-provider-key';
+  process.env.LLM_MODEL = 'gpt-6-luna';
   replicaSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   process.env.MONGODB_URI = replicaSet.getUri('vinrent_listings_test');
   await mongoose.connect(process.env.MONGODB_URI);
@@ -86,11 +90,12 @@ beforeAll(async () => {
   ({ Notification } = await import('../../src/modules/notifications/notification.model'));
   ({ AuditLog } = await import('../../src/modules/audit/auditLog.model'));
   ({ ViewHistory } = await import('../../src/modules/history/viewHistory.model'));
+  ({ SearchLog } = await import('../../src/modules/search/searchLog.model'));
   ({ seedListings } = await import('../../scripts/seedListings'));
 
   await Promise.all([
     User.init(), Area.init(), Listing.init(), Amenity.init(), AmenityType.init(),
-    Notification.init(), AuditLog.init(), ViewHistory.init(),
+    Notification.init(), AuditLog.init(), ViewHistory.init(), SearchLog.init(),
   ]);
 }, 600_000);
 
@@ -106,7 +111,7 @@ afterEach(() => {
 beforeEach(async () => {
   await Promise.all([
     User.deleteMany({}), Area.deleteMany({}), Listing.deleteMany({}), Amenity.deleteMany({}),
-    AmenityType.deleteMany({}), Notification.deleteMany({}), AuditLog.deleteMany({}), ViewHistory.deleteMany({}),
+    AmenityType.deleteMany({}), Notification.deleteMany({}), AuditLog.deleteMany({}), ViewHistory.deleteMany({}), SearchLog.deleteMany({}),
   ]);
   const passwordHash = await bcrypt.hash('listing-test-password-123', 10);
   const [admin, landlordA, landlordB, renter, area, marketType] = await Promise.all([
@@ -137,6 +142,59 @@ beforeEach(async () => {
 });
 
 describe('listing workflow', () => {
+  it('uses structured AI criteria safely, returns ranked reasons, and writes one search log', async () => {
+    const listingId = await createDraft(landlordAToken, landlordAId);
+    await submitAndApprove(landlordAToken, listingId);
+    const query = 'Phường Thử Nghiệm dưới 3 triệu gần chợ có gác';
+    const output = {
+      areaText: 'Phường Thử Nghiệm', minPrice: null, maxPrice: 3_000_000,
+      amenities: ['market', '{"$where":{"$ne":null}}'], features: ['loft', 'unknown_feature'],
+      $where: { $ne: null },
+    };
+    const fakeFetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(
+      JSON.stringify({ output_text: JSON.stringify(output) }), { status: 200, headers: { 'content-type': 'application/json' } },
+    ));
+    vi.stubGlobal('fetch', fakeFetch);
+    const response = await request(app).post('/api/v1/search/ai').send({ query }).expect(200);
+    expect(response.body.data.mode).toBe('ai');
+    expect(response.body.data.criteria).toMatchObject({ areaIds: [areaId], amenities: ['market'], features: ['loft'] });
+    expect(response.body.data.results[0].listing._id).toBe(listingId);
+    expect(response.body.data.results[0].reason).toContain('giá');
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(String(fakeFetch.mock.calls[0][1]?.body));
+    expect(sent.input[1].content).toBe(query);
+    expect(sent.input[0].content).not.toContain(query);
+    expect(await SearchLog.countDocuments({})).toBe(1);
+    expect(await SearchLog.findOne({ query })).toMatchObject({ usedAI: true, fallback: false, resultCount: 1 });
+  });
+
+  it('returns clarify and fallback as HTTP 200 and logs exactly once for each', async () => {
+    const noAreaFetch = vi.fn(async () => new Response(JSON.stringify({ output_text: JSON.stringify({
+      areaText: null, minPrice: null, maxPrice: null, amenities: [], features: [],
+    }) }), { status: 200 }));
+    vi.stubGlobal('fetch', noAreaFetch);
+    const clarify = await request(app).post('/api/v1/search/ai').send({ query: 'tìm phòng trọ' }).expect(200);
+    expect(clarify.body.data).toMatchObject({ mode: 'clarify' });
+    expect(await SearchLog.countDocuments({})).toBe(1);
+
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ output_text: 'not JSON' }), { status: 200 })));
+    const fallback = await request(app).post('/api/v1/search/ai').send({ query: 'Phường Thử Nghiệm dưới 3tr gần chợ có gác' }).expect(200);
+    expect(fallback.body.data).toMatchObject({ mode: 'fallback', message: 'AI tạm thời không khả dụng' });
+    expect(await SearchLog.countDocuments({})).toBe(2);
+    expect(await SearchLog.countDocuments({ fallback: true })).toBe(1);
+  });
+
+  it('serves the public feature catalog and rejects unknown feature codes', async () => {
+    const catalog = await request(app).get('/api/v1/features').expect(200);
+    expect(catalog.body.data.map((feature: { code: string }) => feature.code)).toContain('loft');
+    const invalid = await request(app)
+      .post('/api/v1/landlord/listings')
+      .set('Authorization', `Bearer ${landlordAToken}`)
+      .send(listingBody(landlordAId, { features: ['unknown_feature'] }))
+      .expect(400);
+    expect(invalid.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
   it('creates a draft, submits, approves, calculates nearby, and exposes it in public search', async () => {
     const listingId = await createDraft(landlordAToken, landlordAId);
     expect((await Listing.findById(listingId))?.status).toBe(LISTING_STATUS[0]);
@@ -156,7 +214,7 @@ describe('listing workflow', () => {
 
     const response = await request(app)
       .get('/api/v1/listings')
-      .query({ features: 'gác,máy lạnh', amenities: 'market', areaId })
+      .query({ features: 'loft,aircon', amenities: 'market', areaId })
       .expect(200);
     expect(response.body.data.listings.map((item: { _id: string }) => item._id)).toContain(listingId);
     expect(await Notification.countDocuments({ userId: landlordAId, type: 'listing_approved' })).toBe(1);

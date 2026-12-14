@@ -141,6 +141,8 @@ export async function changePassword(userId: string, input: ChangePasswordInput)
 	}
 
 	user.passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_COST);
+	user.passwordChangedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
+	user.authVersion = (user.authVersion ?? 0) + 1;
 	await user.save();
 }
 

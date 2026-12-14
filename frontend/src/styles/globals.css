@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import 'leaflet/dist/leaflet.css';
+
+html, body { height: 100%; }
+body { margin: 0; background: #fff; color: #111827; }
+* { box-sizing: border-box; }
+
+.auth-right { overflow-y: auto; }
+@media (min-width: 1024px) and (min-height: 640px) {
+  .auth-right { overflow-y: hidden; }
+}
+
+.auth-input { @apply h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-[14px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-red-600 focus:ring-2 focus:ring-red-100; }
+.auth-label { @apply mb-1.5 block text-[13px] font-semibold text-gray-800; }
+.auth-error { @apply mt-1 text-[12px] font-medium text-red-600; }
+
+.leaflet-container { font-family: 'Be Vietnam Pro', sans-serif; }
+.leaflet-control-attribution { font-size: 10px !important; }
+.vinrent-map .leaflet-control-zoom { border: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }
+.vinrent-map .leaflet-control-zoom a { color: #111827; }
+.auth-map .leaflet-top.leaflet-right { top: 132px; right: 4px; }
+.auth-map-pin { background: transparent; border: 0; }
+.auth-map-pin svg { filter: drop-shadow(0 3px 3px rgba(15, 23, 42, 0.28)); }
+.vinrent-map .leaflet-tooltip { border: 0; border-radius: 8px; padding: 6px 9px; color: #111827; font-size: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); }
+.vinrent-map .leaflet-popup-content-wrapper { border-radius: 10px; }
+.vinrent-location-icon { display: grid; place-items: center; border: 0; background: transparent; }
+.vinrent-location-icon span { width: 15px; height: 15px; border: 3px solid white; border-radius: 999px; background: #16a34a; box-shadow: 0 1px 8px rgba(22, 163, 74, 0.7); }
+.vinrent-cluster-icon { display: grid; place-items: center; border: 0; background: transparent; }
+.vinrent-cluster-icon span { display: grid; width: 36px; height: 36px; place-items: center; border: 3px solid white; border-radius: 999px; background: #DC2626; color: white; font-size: 12px; font-weight: 800; box-shadow: 0 2px 9px rgba(15, 23, 42, 0.32); }
+
+::placeholder { color: #9ca3af; opacity: 1; } /* Chrome, Firefox, Opera, Safari 10.1+ */
+:-ms-input-placeholder { color: #9ca3af; } /* Internet Explorer 10-11 */
+::-ms-input-placeholder { color: #9ca3af; } /* Microsoft Edge */

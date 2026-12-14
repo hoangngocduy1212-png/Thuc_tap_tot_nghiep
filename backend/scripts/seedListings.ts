@@ -77,7 +77,7 @@ export async function seedListings(purge = false) {
 						url: `https://placehold.co/800x600?text=Vinrent+Demo+${index}`,
 						publicId: `vinrent/listings/${ownerId}/demo-${String(index).padStart(3, '0')}`,
 					}],
-					features: index % 2 ? ['gác'] : ['máy lạnh'],
+					features: index % 2 ? ['loft'] : ['aircon'],
 					nearby,
 					status: LISTING_STATUS[2],
 					roomStatus: ROOM_STATUS[0],

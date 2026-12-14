@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LISTING_STATUS, ROOM_STATUS } from '../../constants/statuses';
+import { FEATURE_CODES } from '../../constants/features';
 
 const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'ID không hợp lệ');
 const optionalNumber = (min: number) => z.coerce.number().finite().min(min).optional();
@@ -32,7 +33,7 @@ export const createListingSchema = z.object({
 	areaId: objectIdSchema.optional(),
 	location: locationSchema.optional(),
 	images: z.array(imageSchema).max(20).optional(),
-	features: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
+	features: z.array(z.enum(FEATURE_CODES)).max(FEATURE_CODES.length).optional(),
 });
 
 export const updateListingSchema = createListingSchema.refine((value) => Object.keys(value).length > 0, {

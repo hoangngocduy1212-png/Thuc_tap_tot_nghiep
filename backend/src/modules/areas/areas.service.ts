@@ -16,6 +16,7 @@ type AreaRecord = {
 	level: string;
 	type?: string;
 	parentId?: Types.ObjectId | null;
+	legacyProvince?: string | null;
 };
 
 function toAreaResponse(area: AreaRecord) {
@@ -61,15 +62,54 @@ export async function listAreas(query: ListAreasInput) {
 }
 
 /** Resolve a typed or legacy name to all matching current ward-level areas. */
-export async function resolveAreaNames(query: string) {
+async function findAreaNameMatches(query: string) {
 	const q = searchFilter(query.trim());
 	if (!q) return [];
 
-	const areas = await Area.find({ level: AREA_LEVEL[1], hidden: false, searchText: q })
-		.select('_id code name level type parentId')
+	return Area.find({ level: AREA_LEVEL[1], hidden: false, searchText: q })
+		.select('_id code name level type parentId legacyProvince')
 		.sort({ name: 1 })
 		.lean();
+}
+
+export async function resolveAreaNames(query: string) {
+	const areas = await findAreaNameMatches(query);
 	return areas.map((area) => toAreaResponse(area));
+}
+
+export async function resolveAreaNamesWithLegacyProvince(query: string) {
+	const areas = await findAreaNameMatches(query);
+	return areas.map((area) => ({ ...toAreaResponse(area), legacyProvince: area.legacyProvince ?? null }));
+}
+
+export async function suggestAreaNames(query: string, limit = 5) {
+	const normalized = normalizeVietnameseText(query.trim());
+	if (!normalized) return [];
+	const areas = await Area.find({ level: AREA_LEVEL[1], hidden: false })
+		.select('_id code name level type parentId legacyProvince aliases')
+		.lean();
+	const candidates = areas.map((area) => ({
+		area,
+		score: Math.min(...[area.name, ...(area.aliases ?? [])].map((name) => {
+			const candidate = normalizeVietnameseText(name);
+			if (candidate.includes(normalized) || normalized.includes(candidate)) return 0;
+			const row = Array.from({ length: normalized.length + 1 }, (_, index) => index);
+			for (let i = 1; i <= candidate.length; i += 1) {
+				let diagonal = row[0];
+				row[0] = i;
+				for (let j = 1; j <= normalized.length; j += 1) {
+					const previous = row[j];
+					row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + Number(candidate[i - 1] !== normalized[j - 1]));
+					diagonal = previous;
+				}
+			}
+			return row[normalized.length];
+		})),
+	}));
+	return candidates.filter(({ score }) => score <= Math.max(2, Math.floor(normalized.length / 3)))
+		.sort((left, right) => left.score - right.score || left.area.name.localeCompare(right.area.name))
+		.slice(0, limit)
+		.map(({ area }) => toAreaResponse(area));
 }
 
 export async function createArea(input: CreateAreaInput, actorId: string) {

@@ -1,0 +1,1 @@
+export const THU_DUC_CENTER: [number, number] = [10.842, 106.744];

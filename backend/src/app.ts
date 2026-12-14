@@ -8,7 +8,10 @@ import areasRoutes from './modules/areas/areas.routes';
 import usersRoutes from './modules/users/users.routes';
 import amenitiesRoutes from './modules/amenities/amenities.routes';
 import listingsRoutes from './modules/listings/listings.routes';
+import featuresRoutes from './modules/listings/features.routes';
+import searchRoutes from './modules/search/search.routes';
 import uploadsRoutes from './modules/uploads/uploads.routes';
+import savedRoutes from './modules/saved/saved.routes';
 
 export const app = express();
 
@@ -30,7 +33,10 @@ app.use(API, usersRoutes);
 app.use(API, areasRoutes);
 app.use(API, amenitiesRoutes);
 app.use(API, listingsRoutes);
+app.use(API, featuresRoutes);
+app.use(API, searchRoutes);
 app.use(API, uploadsRoutes);
+app.use(API, savedRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -17,6 +17,7 @@ let AmenityType: typeof import('../../src/modules/amenities/amenityType.model').
 let seedAreas: typeof import('../../scripts/seedAreas').seedAreas;
 let seedAmenityTypes: typeof import('../../scripts/seedAmenityTypes').seedAmenityTypes;
 let seedAdmin: typeof import('../../scripts/seedAdmin').seedAdmin;
+let resolveAreaQuery: typeof import('../../src/modules/search/ai/areaResolver').resolveAreaQuery;
 let adminId: string;
 let renterId: string;
 let adminToken: string;
@@ -39,6 +40,7 @@ beforeAll(async () => {
   ({ seedAreas } = await import('../../scripts/seedAreas'));
   ({ seedAmenityTypes } = await import('../../scripts/seedAmenityTypes'));
   ({ seedAdmin } = await import('../../scripts/seedAdmin'));
+  ({ resolveAreaQuery } = await import('../../src/modules/search/ai/areaResolver'));
 
   await Promise.all([User.init(), Area.init(), Listing.init(), AuditLog.init(), AmenityType.init()]);
 }, 600_000);
@@ -85,6 +87,22 @@ beforeEach(async () => {
 });
 
 describe('areas seed and public API', () => {
+  it('resolves a legacy district to multiple wards but clarifies equal aliases across legacy provinces', async () => {
+    await seedAreas();
+    const thuDuc = await resolveAreaQuery('Thủ Đức');
+    expect(thuDuc.mode).toBe('resolved');
+    if (thuDuc.mode === 'resolved') expect(thuDuc.areaIds.length).toBeGreaterThan(1);
+
+    await Area.create([
+      { name: 'Phường Alias A', aliases: ['Tên Cũ Trùng'], level: AREA_LEVEL[1], type: AREA_TYPE[1], legacyProvince: 'hcm' },
+      { name: 'Phường Alias B', aliases: ['Tên Cũ Trùng'], level: AREA_LEVEL[1], type: AREA_TYPE[1], legacyProvince: 'binhduong' },
+    ]);
+    const ambiguous = await resolveAreaQuery('Tên Cũ Trùng');
+    expect(ambiguous).toMatchObject({ mode: 'clarify' });
+    if (ambiguous.mode === 'clarify') expect(ambiguous.options).toHaveLength(2);
+    expect(await resolveAreaQuery(null)).toMatchObject({ mode: 'clarify', options: [] });
+  });
+
   it('is idempotent and seeds 169 records with the official distribution', async () => {
     await seedAreas();
     await seedAreas();

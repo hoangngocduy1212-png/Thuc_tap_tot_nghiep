@@ -4,5 +4,11 @@
     "rootDir": ".",
     "noEmit": true
   },
-  "include": ["scripts/importOsmAmenities.ts", "scripts/seedListings.ts"]
+  "include": [
+    "scripts/importOsmAmenities.ts",
+    "scripts/seedListings.ts",
+    "scripts/migrateFeatures.ts",
+    "scripts/generateAiTestSet.ts",
+    "scripts/evalAiSearch.ts"
+  ]
 }

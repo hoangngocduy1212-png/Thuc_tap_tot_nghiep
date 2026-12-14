@@ -23,7 +23,7 @@ function getTransporter(): Transporter | null {
   return transporter;
 }
 
-export async function sendMail(input: MailInput): Promise<void> {
+export async function sendMail(input: MailInput): Promise<boolean> {
   const t = getTransporter();
   if (!t) {
     if (env.NODE_ENV === 'production') {
@@ -31,14 +31,25 @@ export async function sendMail(input: MailInput): Promise<void> {
     }
     // Dev: chưa có SMTP thì in nội dung ra console để lấy liên kết xác thực
     console.log(`[mail:dev] Gửi tới ${input.to} | ${input.subject}\n${input.text}`);
-    return;
+    return false;
   }
   await t.sendMail({ from: env.MAIL_FROM, ...input });
+  return true;
 }
 
-export async function sendVerificationEmail(to: string, name: string, token: string): Promise<void> {
-  const link = `${env.CLIENT_URL}/verify-email?token=${token}`;
+export async function sendPasswordResetEmail(to: string, name: string, token: string): Promise<void> {
+  const link = `${env.CLIENT_URL}/reset-password?token=${token}`;
   await sendMail({
+    to,
+    subject: 'Vinrent – Đặt lại mật khẩu',
+    text: `Chào ${name},\n\nBấm vào liên kết sau để đặt lại mật khẩu (hiệu lực 30 phút):\n${link}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
+    html: `<p>Chào ${escapeHtml(name)},</p><p>Bấm vào liên kết sau để đặt lại mật khẩu (hiệu lực 30 phút):</p><p><a href="${link}">${link}</a></p><p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>`,
+  });
+}
+
+export async function sendVerificationEmail(to: string, name: string, token: string): Promise<boolean> {
+  const link = `${env.CLIENT_URL}/verify-email?token=${token}`;
+  return sendMail({
     to,
     subject: 'Vinrent – Xác thực email của bạn',
     text: `Chào ${name},\n\nBấm vào liên kết sau để xác thực email (hiệu lực ${env.EMAIL_VERIFY_EXPIRES_HOURS} giờ):\n${link}\n\nNếu bạn không đăng ký Vinrent, hãy bỏ qua email này.`,

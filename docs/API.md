@@ -57,20 +57,22 @@ Lỗi:
 
 | Method | Endpoint | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| POST | `/auth/register` | G | Body: `email, password, name, phone, role` (`renter` \| `landlord`). Tạo tài khoản `emailVerified=false`, gửi email xác thực |
-| POST | `/auth/verify-email` | G | Body: `token`. So khớp `emailVerifyTokenHash` và hạn |
-| POST | `/auth/resend-verification` | G | Body: `email` |
-| POST | `/auth/login` | G | Body: `email, password` → `{ token, user }`. Từ chối nếu `status=locked` hoặc chưa xác thực email |
+| POST | `/auth/register` | G | Body: `email, password, name, phone, role` (`renter` \| `landlord`). Tạo tài khoản dùng được ngay và trả JWT; không cần xác minh email |
+| POST | `/auth/verify-email` | G | Tương thích dữ liệu cũ. Body: `token`. So khớp `emailVerifyTokenHash` và hạn |
+| POST | `/auth/resend-verification` | G | Tương thích tài khoản cũ chưa xác minh. Body: `email` |
+| POST | `/auth/forgot-password` | G | Body: `email`. Luôn trả phản hồi chung dù email có tồn tại hay không |
+| POST | `/auth/reset-password` | G | Body: `token, password`. Đặt mật khẩu mới bằng token hợp lệ |
+| POST | `/auth/login` | G | Body: `email, password` → `{ token, user }`. Từ chối nếu `status=locked` |
 | GET | `/auth/me` | A | Thông tin tài khoản hiện tại |
 | PATCH | `/users/me` | A | Sửa `name, phone` |
 | POST | `/users/me/change-password` | A | Body: `oldPassword, newPassword` |
 
 ### Chi tiết các endpoint auth (đã cài đặt trong `backend/src/modules/auth`)
 
-- `POST /auth/register` → `201 { user, emailSent, message }`. Không trả token: phải xác thực email trước. `role` chỉ nhận `renter` hoặc `landlord`; chủ trọ **bắt buộc** có `phone` (số VN `0xxxxxxxxx` hoặc `+84xxxxxxxxx`). Mật khẩu 8–72 ký tự, có cả chữ và số. Email được chuẩn hóa (chữ thường, bỏ khoảng trắng). Email trùng → `409 EMAIL_ALREADY_EXISTS`.
+- `POST /auth/register` → `201 { token, user, message }`. Tài khoản được đánh dấu có thể sử dụng ngay và JWT được trả trong phản hồi; không gửi email xác minh. `role` chỉ nhận `renter` hoặc `landlord`; chủ trọ **bắt buộc** có `phone` (số VN `0xxxxxxxxx` hoặc `+84xxxxxxxxx`). Mật khẩu 8–72 ký tự, có cả chữ và số. Email được chuẩn hóa (chữ thường, bỏ khoảng trắng). Email trùng → `409 EMAIL_ALREADY_EXISTS`.
 - `POST /auth/verify-email` → `200 { verified: true }`. Token sai → `400 INVALID_TOKEN`; quá hạn (mặc định 24 giờ) → `400 TOKEN_EXPIRED`. Bấm lại liên kết đã dùng vẫn trả `200`.
 - `POST /auth/resend-verification` → luôn `200` (không lộ email nào đã đăng ký). Token mới thay token cũ.
-- `POST /auth/login` → `200 { token, user }`. Sai email hoặc mật khẩu → `401 INVALID_CREDENTIALS` (cùng một thông báo). Mật khẩu đúng nhưng bị khóa → `403 ACCOUNT_LOCKED`; chưa xác thực email → `403 EMAIL_NOT_VERIFIED`.
+- `POST /auth/login` → `200 { token, user }`. Sai email hoặc mật khẩu → `401 INVALID_CREDENTIALS` (cùng một thông báo). Mật khẩu đúng nhưng bị khóa → `403 ACCOUNT_LOCKED`. Trạng thái xác minh email không chặn đăng nhập.
 - `GET /auth/me` → `200 { user }`.
 - JWT: `sub` = id người dùng, `role`, hạn mặc định 7 ngày. Vai trò và trạng thái luôn đọc lại từ DB ở mỗi yêu cầu (middleware `requireAuth`), nên khóa tài khoản hoặc đổi vai trò có hiệu lực ngay.
 - `register`, `resend-verification`, `login` giới hạn 30 lượt / 15 phút / IP.
@@ -122,6 +124,7 @@ Lỗi:
 | Method | Endpoint | Quyền | Mô tả |
 | --- | --- | --- | --- |
 | GET | `/listings` | G | **Tìm bằng bộ lọc** (mục tiêu < 2 giây). Query: `areaId, minPrice, maxPrice, minArea, maxArea, features, amenities=market,school, lat, lng, radius, sort, page, limit`. Chỉ `status=approved`, `roomStatus=available`, `deletedAt=null` |
+| GET | `/features` | G | Catalog đặc điểm phòng `{ code, label, synonyms[] }`; `features[]` khi tạo/sửa tin chỉ nhận `code` trong catalog |
 | GET | `/listings/map` | G | Cùng bộ lọc, trả bản gọn `{ _id, title, price, location, thumbnail }` để ghim bản đồ |
 | GET | `/listings/:id` | G | Chi tiết. Có JWT mới trả `owner.phone`. Nếu người xem đã đăng nhập → ghi `viewHistory` (upsert) |
 | GET | `/listings/:id/similar` | G | Cùng khu vực, giá chênh ≤ 20%, còn phòng |
@@ -136,7 +139,7 @@ Lỗi:
 | --- | --- | --- | --- |
 | GET | `/landlord/listings` | L | Tin của tôi, lọc `status` |
 | GET | `/landlord/listings/:id` | L (chủ tin) | Chi tiết tin của tôi; tin của người khác trả `404 NOT_FOUND` |
-| POST | `/landlord/listings` | L | Tạo `draft`. Body: `title, description, price, area, address, areaId, location, images[], features[]` |
+| POST | `/landlord/listings` | L | Tạo `draft`. Body: `title, description, price, area, address, areaId, location, images[], features[]` (mã từ `GET /features`; mã lạ trả `400 VALIDATION_ERROR`) |
 | PATCH | `/landlord/listings/:id` | L (chủ tin) | Tin chưa duyệt: sửa tự do. Tin đã duyệt: sửa `description` áp dụng ngay; sửa `price/address/areaId/location/images` → tạo `pendingRevision`, tin vẫn hiển thị bản cũ |
 | POST | `/landlord/listings/:id/submit` | L | Kiểm tra: `price>0`, ≥1 ảnh, có tọa độ, `areaId` thuộc danh mục → `pending`; thông báo admin; gắn cờ nghi trùng (cùng địa chỉ + giá) |
 | PATCH | `/landlord/listings/:id/room-status` | L | Body: `roomStatus` (`available` \| `full`) – không cần duyệt |
@@ -184,21 +187,28 @@ Thành công:
   "success": true,
   "data": {
     "mode": "ai",
-    "criteria": { "areaIds": ["..."], "maxPrice": 3000000, "amenities": ["market","supermarket"], "features": ["loft"] },
+    "criteria": { "areaText": "Thủ Đức", "areaIds": ["..."], "minPrice": null, "maxPrice": 3000000, "amenities": ["market","supermarket"], "features": ["loft"] },
     "results": [
       { "listing": { }, "score": 0.82, "scoreDetail": { "amenity": 0.9, "price": 0.7, "features": 1 }, "reason": "Cách chợ 350 m, giá 2,6 triệu, có gác" }
     ],
+    "meta": { "page": 1, "limit": 20, "total": 1 },
     "durationMs": 3120
   }
 }
 ```
-Cần hỏi lại (khu vực mơ hồ hoặc thiếu): `200` với `{ "mode": "clarify", "question": "...", "options": [ { "areaId": "...", "name": "..." } ] }`.
+Cần hỏi lại (khu vực mơ hồ, không nhận ra hoặc thiếu): `200` với `{ "mode": "clarify", "question": "...", "options": [ { "areaId": "...", "name": "..." } ] }`. Tên khu vực cũ gom các phường hiện hành khi cùng `legacyProvince`; tên trùng giữa các tỉnh cũ trả `clarify`.
 
-Dự phòng (AI lỗi, quá 6 giây, JSON sai sau 1 lần thử lại): `200` với `{ "mode": "fallback", "message": "AI tạm thời không khả dụng", "prefilledFilter": { } }` → frontend mở form bộ lọc, gọi `GET /listings`.
+Dự phòng (AI lỗi, hết hạn mức, quá 6 giây, JSON sai sau 1 lần thử lại): `200` với `{ "mode": "fallback", "message": "AI tạm thời không khả dụng", "prefilledFilter": { } }` → frontend mở form bộ lọc, gọi `GET /listings`. Bộ lọc điền sẵn được suy ra bằng regex và synonyms; lỗi nhà cung cấp không trả `5xx`.
 
 Quá 10 lượt/phút: `429 RATE_LIMITED` (mời dùng bộ lọc).
 
-Quy trình nội bộ: LLM → JSON tiêu chí → kiểm tra (`criteriaValidator`, `areaResolver` đổi tên cũ sang danh sách phường hiện hành) → lọc cứng DB → chấm điểm `0,4·tiện ích + 0,35·giá + 0,25·đặc điểm` (bỏ thành phần không được nhắc, chia lại trọng số) → ghi `searchLogs`.
+Quy trình nội bộ: LLM → JSON tiêu chí → kiểm tra (`criteriaValidator`, `areaResolver` đổi tên cũ sang danh sách phường hiện hành) → tái sử dụng bộ lọc nền của `GET /listings` (khu vực, giá, `approved`, `available`, chưa xóa; tối đa 300 ứng viên) → chấm điểm `0,4·tiện ích + 0,35·giá + 0,25·đặc điểm` (amenities/features chỉ là điểm; bỏ thành phần không được nhắc và chia lại trọng số) → sắp xếp/phân trang, tối đa 20 tin → ghi `searchLogs` kể cả `clarify`/`fallback`. Endpoint chỉ nhận câu hỏi tối đa 300 ký tự. Giới hạn 10 lượt/phút theo tài khoản hoặc IP; limiter được export để tái sử dụng cho chatbot.
+
+Cấu hình backend: `LLM_PROVIDER=gemini|openai`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_MS` (mặc định 3500), `SEARCH_AI_DEADLINE_MS` (mặc định 6000), `SEARCH_DB_RESERVE_MS` (mặc định 1500), `SEARCH_SCORE_WEIGHT_AMENITY`, `SEARCH_SCORE_WEIGHT_PRICE`, `SEARCH_SCORE_WEIGHT_FEATURES`, `SEARCH_AMENITY_MAX_DISTANCE_M` (mặc định 2000). Nếu không có `LLM_API_KEY`, endpoint dùng fallback.
+
+Model mặc định hiện hành theo tài liệu nhà cung cấp: Gemini `gemini-3.5-flash-lite` qua `generateContent` với `responseMimeType=application/json` và `responseSchema`; OpenAI `gpt-6-luna` qua Responses API với `text.format.type=json_schema` và `strict=true`. Có thể override bằng `LLM_MODEL`. Tham khảo [Gemini models](https://aistudio.google.com/docs/models), [Gemini structured outputs](https://aistudio.google.com/docs/structured-output), [OpenAI models](https://developers.openai.com/api/docs/models), và [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+
+Tạo/đo bộ câu thử: `npm run generate:ai-testset` tạo `scripts/data/ai-testset.json` (bản nháp cần người yêu cầu duyệt); `npm run eval:ai` gọi provider 50 lần, nghỉ 6,5 giây giữa các lần và ghi kết quả vào `scripts/data/ai-eval-report.json` (đã gitignore). Mục tiêu tách đúng ít nhất `43/50`; câu chỉ đúng khi mọi trường tiêu chí và `expectedMode` khớp.
 
 ---
 

@@ -3,15 +3,13 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import * as authService from './auth.service';
 
 export const register = asyncHandler(async (req, res) => {
-  const { user, emailSent } = await authService.register(req.body);
+  const { token, user } = await authService.register(req.body);
   sendSuccess(
     res,
     {
+      token,
       user,
-      emailSent,
-      message: emailSent
-        ? 'Đăng ký thành công. Vui lòng kiểm tra email để xác thực tài khoản.'
-        : 'Đăng ký thành công nhưng chưa gửi được email xác thực. Hãy bấm "Gửi lại email".',
+      message: 'Đăng ký thành công. Bạn đã được đăng nhập.',
     },
     { status: 201 },
   );
@@ -33,4 +31,14 @@ export const login = asyncHandler(async (req, res) => {
 
 export const me = asyncHandler(async (req, res) => {
   sendSuccess(res, { user: await authService.getMe(req.user!.id) });
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  await authService.forgotPassword(req.body);
+  sendSuccess(res, { message: 'Nếu email tồn tại trong hệ thống, chúng tôi đã gửi liên kết đặt lại mật khẩu.' });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  await authService.resetPassword(req.body);
+  sendSuccess(res, { changed: true });
 });

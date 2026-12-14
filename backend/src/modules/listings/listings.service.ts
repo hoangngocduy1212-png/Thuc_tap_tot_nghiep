@@ -1,6 +1,7 @@
 import type { ClientSession, FilterQuery, Types } from 'mongoose';
 import { ACTIVE_USER_STATUS, ADMIN_ROLE, SELF_REGISTER_ROLES } from '../../constants/roles';
 import { AMENITY_MAX_DISTANCE_M } from '../../constants/amenities';
+import { FEATURE_CODES } from '../../constants/features';
 import { AREA_LEVEL, LISTING_STATUS, LISTING_TRANSITIONS, LOCK_REASON, ROOM_STATUS } from '../../constants/statuses';
 import { ERROR_CODES } from '../../constants/errorCodes';
 import { AppError } from '../../utils/appError';
@@ -145,6 +146,9 @@ export async function updateLandlordListing(ownerId: string, id: string, input: 
 
 function submissionIssues(listing: IListing, hasValidArea: boolean): Array<{ path: string; message: string }> {
 	const issues: Array<{ path: string; message: string }> = [];
+	if (listing.features.some((feature) => !FEATURE_CODES.includes(feature as (typeof FEATURE_CODES)[number]))) {
+		issues.push({ path: 'features', message: 'Đặc điểm phòng phải thuộc danh mục /features' });
+	}
 	if (!listing.title?.trim()) issues.push({ path: 'title', message: 'Cần nhập tiêu đề tin' });
 	if (!listing.description?.trim()) issues.push({ path: 'description', message: 'Cần nhập mô tả tin' });
 	if (!listing.price || listing.price <= 0) issues.push({ path: 'price', message: 'Giá thuê phải lớn hơn 0' });
@@ -221,20 +225,25 @@ export async function softDeleteLandlordListing(ownerId: string, id: string): Pr
 	await listing.save();
 }
 
-function buildPublicFilters(query: PublicListingQuery) {
+export function buildPublicListingBaseFilter(input: Pick<PublicListingQuery, 'areaId' | 'minPrice' | 'maxPrice'>) {
 	const base: Record<string, unknown> = {
 		status: PUBLIC_STATUS,
 		roomStatus: AVAILABLE_STATUS,
 		deletedAt: null,
 	};
-	if (query.areaId.length === 1) base.areaId = query.areaId[0];
-	else if (query.areaId.length > 1) base.areaId = { $in: query.areaId };
-	if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+	if (input.areaId.length === 1) base.areaId = input.areaId[0];
+	else if (input.areaId.length > 1) base.areaId = { $in: input.areaId };
+	if (input.minPrice !== undefined || input.maxPrice !== undefined) {
 		base.price = {
-			...(query.minPrice !== undefined ? { $gte: query.minPrice } : {}),
-			...(query.maxPrice !== undefined ? { $lte: query.maxPrice } : {}),
+			...(input.minPrice !== undefined ? { $gte: input.minPrice } : {}),
+			...(input.maxPrice !== undefined ? { $lte: input.maxPrice } : {}),
 		};
 	}
+	return base;
+}
+
+function buildPublicFilters(query: PublicListingQuery) {
+	const base = buildPublicListingBaseFilter(query);
 	if (query.minArea !== undefined || query.maxArea !== undefined) {
 		base.area = {
 			...(query.minArea !== undefined ? { $gte: query.minArea } : {}),

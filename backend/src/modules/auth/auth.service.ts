@@ -5,9 +5,9 @@ import type { Types } from 'mongoose';
 import { env } from '../../config/env';
 import { ERROR_CODES } from '../../constants/errorCodes';
 import { AppError } from '../../utils/appError';
-import { sendVerificationEmail } from '../../utils/mailer';
+import { sendPasswordResetEmail, sendVerificationEmail } from '../../utils/mailer';
 import { User } from '../users/user.model';
-import type { LoginInput, RegisterInput } from './auth.validation';
+import type { ForgotPasswordInput, LoginInput, RegisterInput, ResetPasswordInput } from './auth.validation';
 
 const BCRYPT_COST = 10;
 // Hash giả để so sánh khi email không tồn tại: thời gian phản hồi không lộ email nào đã đăng ký
@@ -52,8 +52,8 @@ function newVerifyToken() {
   };
 }
 
-function signToken(user: { _id: Types.ObjectId; role: string }): string {
-  return jwt.sign({ role: user.role }, env.JWT_SECRET, {
+function signToken(user: { _id: Types.ObjectId; role: string; authVersion?: number }): string {
+  return jwt.sign({ role: user.role, authVersion: user.authVersion ?? 0 }, env.JWT_SECRET, {
     subject: String(user._id),
     expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
   });
@@ -74,7 +74,6 @@ async function trySendVerification(email: string, name: string, token: string): 
 
 export async function register(input: RegisterInput) {
   const passwordHash = await bcrypt.hash(input.password, BCRYPT_COST);
-  const verify = newVerifyToken();
 
   let user;
   try {
@@ -84,9 +83,7 @@ export async function register(input: RegisterInput) {
       name: input.name,
       phone: input.phone,
       role: input.role,
-      emailVerified: false,
-      emailVerifyTokenHash: verify.hash,
-      emailVerifyExpiresAt: verify.expiresAt,
+      emailVerified: true,
     });
   } catch (err) {
     // Chỉ mục duy nhất của email chặn cả trường hợp hai yêu cầu đăng ký cùng lúc
@@ -96,8 +93,7 @@ export async function register(input: RegisterInput) {
     throw err;
   }
 
-  const emailSent = await trySendVerification(user.email, user.name, verify.token);
-  return { user: toPublicUser(user), emailSent };
+  return { token: signToken(user), user: toPublicUser(user) };
 }
 
 export async function verifyEmail(token: string): Promise<void> {
@@ -130,8 +126,44 @@ export async function resendVerification(email: string): Promise<void> {
   await trySendVerification(user.email, user.name, verify.token);
 }
 
+export async function forgotPassword(input: ForgotPasswordInput): Promise<void> {
+  const user = await User.findOne({ email: input.email });
+  if (!user) return;
+
+  const token = crypto.randomBytes(32).toString('hex');
+  user.resetPasswordTokenHash = hashToken(token);
+  user.resetPasswordExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+  await user.save();
+
+  try {
+    await sendPasswordResetEmail(user.email, user.name, token);
+  } catch (err) {
+    console.error('[auth] Gửi email đặt lại mật khẩu thất bại:', err);
+  }
+}
+
+export async function resetPassword(input: ResetPasswordInput): Promise<void> {
+  const tokenHash = hashToken(input.token);
+  const user = await User.findOne({ resetPasswordTokenHash: tokenHash }).select(
+    '+passwordHash +resetPasswordTokenHash +resetPasswordExpiresAt',
+  );
+  if (!user) {
+    throw new AppError(400, ERROR_CODES.INVALID_TOKEN, 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã được sử dụng');
+  }
+  if (!user.resetPasswordExpiresAt || user.resetPasswordExpiresAt.getTime() < Date.now()) {
+    throw new AppError(400, ERROR_CODES.TOKEN_EXPIRED, 'Liên kết đặt lại mật khẩu đã hết hạn');
+  }
+
+  user.passwordHash = await bcrypt.hash(input.password, BCRYPT_COST);
+  user.resetPasswordTokenHash = undefined;
+  user.resetPasswordExpiresAt = undefined;
+  user.passwordChangedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
+  user.authVersion = (user.authVersion ?? 0) + 1;
+  await user.save();
+}
+
 export async function login(input: LoginInput) {
-  const user = await User.findOne({ email: input.email }).select('+passwordHash');
+  const user = await User.findOne({ email: input.email }).select('+passwordHash +authVersion');
 
   // Luôn so sánh mật khẩu (kể cả khi không có user) và dùng chung một thông báo lỗi
   const passwordOk = await bcrypt.compare(input.password, user?.passwordHash ?? DUMMY_HASH);
@@ -143,10 +175,6 @@ export async function login(input: LoginInput) {
   if (user.status === 'locked') {
     throw new AppError(403, ERROR_CODES.ACCOUNT_LOCKED, 'Tài khoản đã bị khóa. Vui lòng liên hệ email hỗ trợ');
   }
-  if (!user.emailVerified) {
-    throw new AppError(403, ERROR_CODES.EMAIL_NOT_VERIFIED, 'Vui lòng xác thực email trước khi đăng nhập');
-  }
-
   return { token: signToken(user), user: toPublicUser(user) };
 }
 
