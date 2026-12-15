@@ -32,6 +32,11 @@ const envSchema = z.object({
   SEARCH_SCORE_WEIGHT_PRICE: z.coerce.number().positive().default(0.35),
   SEARCH_SCORE_WEIGHT_FEATURES: z.coerce.number().positive().default(0.25),
   SEARCH_AMENITY_MAX_DISTANCE_M: z.coerce.number().positive().default(2000),
+  APPOINTMENT_SLOT_MINUTES: z.coerce.number().int().positive().default(30),
+  APPOINTMENT_PENDING_LIMIT: z.coerce.number().int().positive().default(3),
+  APPOINTMENT_RESPONSE_HOURS: z.coerce.number().positive().default(24),
+  OSRM_URL: z.string().url().default('https://router.project-osrm.org'),
+  DIRECTIONS_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
 }).superRefine((config, ctx) => {
   if (config.NODE_ENV !== 'test') {
     for (const key of ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'] as const) {

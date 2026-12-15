@@ -389,3 +389,15 @@ Không có CSKH trực tuyến: hội thoại ở lại hàng đợi, người d
 | `like`, `comments`, `/reports`, `/chat/conversations/*` | | ✔ | ✔ | | |
 | `/cskh/*` | | | | ✔ | ✔ |
 | `/admin/*` | | | | | ✔ |
+
+---
+
+## 15. Endpoint và quy tắc mới
+
+| Method | Endpoint | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/listings/:id/slots` | G | Query: `date=YYYY-MM-DD`. Trả khung 30 phút trong ngày, mỗi phần tử `{ time, available }`; false nếu đã qua giờ hoặc đã có lịch `confirmed` của tin. |
+| GET | `/directions` | G | Query: `fromLat, fromLng, toListingId` hoặc `toLat, toLng`. Gọi OSRM, trả `geometry` GeoJSON, `distance`, `duration`. Timeout và giới hạn tần suất được cấu hình ở backend. |
+| GET | `/listings/:id/reviews/eligibility` | A | Trả `canReview`, `appointmentId`, `review` của người dùng hiện tại. |
+| PUT | `/reviews/:id` | R | Sửa đánh giá của chính người dùng; rating 1–5. |
+| POST | `/listings/:id/conversations` | R | Tìm/tạo hội thoại `landlord` giữa người thuê, chủ tin và tin đăng; trả `conversationId`. Tin hidden/locked hoặc tài khoản bị khóa không tạo hội thoại mới. |

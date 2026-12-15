@@ -48,11 +48,11 @@ beforeAll(async () => {
   ({ User } = await import('../../src/modules/users/user.model'));
   ({ AuditLog } = await import('../../src/modules/audit/auditLog.model'));
   await Promise.all([User.init(), AuditLog.init()]);
-});
+}, 600_000);
 
 afterAll(async () => {
   await mongoose.disconnect();
-  await mongod.stop();
+  if (mongod) await mongod.stop();
 });
 
 beforeEach(async () => {

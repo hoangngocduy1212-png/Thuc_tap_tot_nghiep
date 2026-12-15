@@ -3,9 +3,15 @@ export interface ListingLocation {
   coordinates: [number, number];
 }
 
+export interface ListingOwner {
+  name?: string | null;
+  phone?: string | null;
+}
+
 export interface PublicListing {
   _id: string;
   title: string;
+  description?: string;
   price: number;
   area: number;
   address: string;
@@ -17,6 +23,11 @@ export interface PublicListing {
   nearby?: Record<string, number>;
   avgRating?: number;
   reviewCount?: number;
+  roomStatus?: 'available' | 'full';
+  status?: string;
+  owner?: ListingOwner;
+  ownerId?: string;
+  pendingRevision?: Record<string, unknown> | null;
   createdAt?: string;
 }
 
@@ -47,4 +58,21 @@ export interface ListingQuery {
 export interface ListingPage {
   listings: PublicListing[];
   meta: { page: number; limit: number; total: number };
+}
+
+export interface ListingReview {
+  _id: string;
+  renterId?: { name?: string } | string;
+  rating: number;
+  comment?: string;
+  ownerReply?: string;
+  createdAt?: string;
+}
+
+export interface ListingDirections {
+  geometry?: { type: 'LineString'; coordinates: [number, number][] };
+  polyline?: [number, number][];
+  distance?: number;
+  duration?: number;
+  googleMapsUrl?: string;
 }

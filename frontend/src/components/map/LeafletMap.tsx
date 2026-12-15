@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import L from 'leaflet';
-import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents, Polyline, CircleMarker } from 'react-leaflet';
 import { THU_DUC_CENTER } from './map.constants';
 
 export { THU_DUC_CENTER } from './map.constants';
@@ -18,6 +18,11 @@ export interface LeafletListing {
 	position: [number, number];
 }
 
+export interface LeafletAmenityMarker {
+	position: [number, number];
+	label: string;
+}
+
 export interface LeafletMapProps {
 	listings: LeafletListing[];
 	center?: [number, number];
@@ -28,8 +33,12 @@ export interface LeafletMapProps {
 	activeListingId?: string | null;
 	selectionToken?: number;
 	className?: string;
+	routePath?: [number, number][];
+	amenityMarkers?: LeafletAmenityMarker[];
 	onListingSelect?: (id: string) => void;
 	onViewportChange?: (center: [number, number], radius: number) => void;
+	onMapReady?: (map: L.Map) => void;
+	zoomControl?: boolean;
 }
 
 const pinIcon = L.divIcon({
@@ -151,6 +160,27 @@ function ListingMarkers({ listings, onSelect, activeId, selectionToken }: {
 	</>;
 }
 
+function MapSizeObserver({ onMapReady }: { onMapReady?: (map: L.Map) => void }) {
+	const map = useMap();
+
+	useEffect(() => {
+		map.attributionControl.setPrefix(false);
+		const container = map.getContainer();
+		const invalidate = () => map.invalidateSize({ pan: false });
+		const observer = new ResizeObserver(() => {
+			requestAnimationFrame(invalidate);
+		});
+
+		onMapReady?.(map);
+		observer.observe(container);
+		invalidate();
+
+		return () => observer.disconnect();
+	}, [map, onMapReady]);
+
+	return null;
+}
+
 export default function LeafletMap({
 	listings,
 	center = THU_DUC_CENTER,
@@ -161,15 +191,19 @@ export default function LeafletMap({
 	activeListingId,
 	selectionToken,
 	className = '',
+	routePath = [],
+	amenityMarkers = [],
 	onListingSelect,
 	onViewportChange,
+	onMapReady,
+	zoomControl = true,
 }: LeafletMapProps) {
 	return <MapContainer
 		center={center}
 		zoom={zoom}
 		minZoom={11}
 		maxZoom={19}
-		zoomControl={interactive}
+		zoomControl={interactive && zoomControl}
 		dragging={interactive}
 		scrollWheelZoom={interactive}
 		doubleClickZoom={interactive}
@@ -180,9 +214,16 @@ export default function LeafletMap({
 		className={`vinrent-map h-full w-full ${interactive ? '' : 'pointer-events-none'} ${className}`}
 	>
 		<MapCenter center={center} zoom={zoom} />
-		{interactive && <ViewportEvents onChange={onViewportChange} />}
-		<TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+		<MapSizeObserver onMapReady={onMapReady} />
+		<TileLayer attribution={'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>'} url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 		<ListingMarkers listings={listings} onSelect={onListingSelect} activeId={activeListingId} selectionToken={selectionToken} />
+		{routePath.length > 1 && <Polyline positions={routePath} pathOptions={{ color: '#dc2626', weight: 5, opacity: 0.85 }} />}
+		{amenityMarkers.map((amenity, index) => <CircleMarker
+			key={`${amenity.label}-${index}`}
+			center={amenity.position}
+			radius={7}
+			pathOptions={{ color: '#ffffff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 }}
+		><Tooltip direction="top">{amenity.label}</Tooltip></CircleMarker>)}
 		{currentPosition && <Marker position={currentPosition} icon={locationIcon} />}
 	</MapContainer>;
 }

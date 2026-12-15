@@ -54,3 +54,13 @@ export const forgotPasswordEmailLimiter = rateLimit({
   handler: (_req, _res, next) =>
     next(new AppError(429, ERROR_CODES.RATE_LIMITED, 'Bạn thao tác quá nhiều lần, vui lòng thử lại sau')),
 });
+
+export const directionsLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => env.NODE_ENV === 'test',
+  keyGenerator: (req) => `ip:${req.ip ?? 'unknown'}`,
+  handler: (_req, _res, next) => next(new AppError(429, ERROR_CODES.RATE_LIMITED, 'Bạn thao tác chỉ đường quá nhiều lần, vui lòng thử lại sau')),
+});

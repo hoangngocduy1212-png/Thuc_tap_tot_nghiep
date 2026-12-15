@@ -43,10 +43,11 @@ export default function LoginPage() {
     try {
       const result = await login({ email: email.trim().toLowerCase(), password });
       setSession(result.token, result.user);
+      const returnTo = new URLSearchParams(window.location.search).get('returnTo');
       const destinations = {
         renter: '/', landlord: '/landlord/listings', cskh: '/cskh/conversations', admin: '/admin/listings',
       } as const;
-      router.push(destinations[result.user.role] ?? '/');
+      router.push(returnTo && returnTo.startsWith('/') ? returnTo : destinations[result.user.role] ?? '/');
     } catch (error) {
       if (axios.isAxiosError(error)) {
         const code = error.response?.data?.error?.code;

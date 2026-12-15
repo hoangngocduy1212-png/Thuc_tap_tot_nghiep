@@ -120,5 +120,20 @@ export const roomStatusSchema = z.object({ roomStatus: z.enum(ROOM_STATUS) });
 export const rejectListingSchema = z.object({ reason: z.string().trim().min(1).max(1000) });
 export const lockListingSchema = z.object({ reason: z.string().trim().min(1).max(1000) });
 
+export const directionsQuerySchema = z.object({
+	fromLat: z.coerce.number().finite().min(-90).max(90),
+	fromLng: z.coerce.number().finite().min(-180).max(180),
+	toListingId: objectIdSchema.optional(),
+	toLat: z.coerce.number().finite().min(-90).max(90).optional(),
+	toLng: z.coerce.number().finite().min(-180).max(180).optional(),
+}).refine((value) => Boolean(value.toListingId) || (value.toLat !== undefined && value.toLng !== undefined), {
+	message: 'Cần truyền toListingId hoặc toLat và toLng',
+});
+
+export const listingDirectionsQuerySchema = z.object({
+	fromLat: z.coerce.number().finite().min(-90).max(90),
+	fromLng: z.coerce.number().finite().min(-180).max(180),
+});
+
 export type CreateListingInput = z.infer<typeof createListingSchema>;
 export type PublicListingQuery = z.infer<typeof publicListingQuerySchema>;

@@ -81,3 +81,18 @@ export const lockAdmin = asyncHandler(async (req, res) => {
 export const unlockAdmin = asyncHandler(async (req, res) => {
 	sendSuccess(res, { listing: await listingsService.unlockAdminListing(req.user!.id, req.params.id) });
 });
+
+export const listSimilar = asyncHandler(async (req, res) => {
+	const listings = await listingsService.getSimilarListings(req.params.id);
+	sendSuccess(res, { listings });
+});
+
+export const getDirections = asyncHandler(async (req, res) => {
+	const query = req.query as unknown as { fromLat: number; fromLng: number; toListingId?: string; toLat?: number; toLng?: number };
+	sendSuccess(res, await listingsService.getDirections(query));
+});
+
+export const getListingDirections = asyncHandler(async (req, res) => {
+	const query = req.query as unknown as { fromLat: number; fromLng: number };
+	sendSuccess(res, await listingsService.getDirections({ ...query, toListingId: req.params.id }));
+});

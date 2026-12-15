@@ -1,4 +1,5 @@
 import type { ClientSession, FilterQuery, Types } from 'mongoose';
+import { env } from '../../config/env';
 import { ACTIVE_USER_STATUS, ADMIN_ROLE, SELF_REGISTER_ROLES } from '../../constants/roles';
 import { AMENITY_MAX_DISTANCE_M } from '../../constants/amenities';
 import { FEATURE_CODES } from '../../constants/features';
@@ -326,6 +327,9 @@ export async function getPublicListing(id: string, viewer?: { id: string; role: 
 	return {
 		...fields,
 		_id: String(listing._id),
+		ownerId: typeof _ownerId === 'object' && _ownerId && '_id' in _ownerId
+			? String((_ownerId as { _id: unknown })._id)
+			: String(_ownerId),
 		owner: { name: owner?.name ?? null, ...(viewer ? { phone: owner?.phone ?? null } : {}) },
 	};
 }
@@ -465,4 +469,72 @@ export async function unlockAdminListing(actorId: string, id: string) {
 		});
 		return listing.toObject();
 	});
+}
+
+export async function getSimilarListings(id: string) {
+	const listing = await Listing.findOne({ _id: id, status: PUBLIC_STATUS, deletedAt: null })
+		.select('_id areaId price')
+		.lean();
+	if (!listing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy tin đăng');
+	if (!listing.areaId || typeof listing.price !== 'number') return [];
+
+	const minPrice = listing.price * 0.8;
+	const maxPrice = listing.price * 1.2;
+	const candidates = await Listing.find({
+		_id: { $ne: listing._id },
+		status: PUBLIC_STATUS,
+		roomStatus: AVAILABLE_STATUS,
+		deletedAt: null,
+		areaId: listing.areaId,
+		price: { $gte: minPrice, $lte: maxPrice },
+	})
+		.select(PUBLIC_FIELDS)
+		.sort({ createdAt: -1 })
+		.limit(100)
+		.lean();
+
+	return candidates
+		.sort((a, b) => {
+			const priceDiff = Math.abs((a.price ?? 0) - listing.price!) - Math.abs((b.price ?? 0) - listing.price!);
+			if (priceDiff !== 0) return priceDiff;
+			return new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime();
+		})
+		.slice(0, 4)
+		.map((item) => toListingSummary(item as unknown as Record<string, unknown>));
+}
+
+export async function getDirections(input: { fromLat: number; fromLng: number; toListingId?: string; toLat?: number; toLng?: number }) {
+	let toLat = input.toLat;
+	let toLng = input.toLng;
+	if (input.toListingId) {
+		const listing = await Listing.findOne({ _id: input.toListingId, status: PUBLIC_STATUS, deletedAt: null }).select('location').lean();
+		if (!listing?.location?.coordinates) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy tọa độ tin đăng');
+		toLng = listing.location.coordinates[0];
+		toLat = listing.location.coordinates[1];
+	}
+	if (toLat === undefined || toLng === undefined) throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, 'Thiếu tọa độ đích');
+
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), env.DIRECTIONS_TIMEOUT_MS);
+	try {
+		const url = `${env.OSRM_URL.replace(/\/$/, '')}/route/v1/driving/${input.fromLng},${input.fromLat};${toLng},${toLat}?overview=full&geometries=geojson`;
+		const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+		if (!response.ok) throw new Error(`OSRM_HTTP_${response.status}`);
+		const payload = await response.json() as { code?: string; routes?: Array<{ geometry?: { type: 'LineString'; coordinates: [number, number][] }; distance?: number; duration?: number }> };
+		if (payload.code !== 'Ok' || !payload.routes?.[0]) throw new Error('OSRM_NO_ROUTE');
+		const route = payload.routes[0];
+		return {
+			geometry: route.geometry,
+			distance: route.distance ?? 0,
+			duration: route.duration ?? 0,
+			googleMapsUrl: `https://www.google.com/maps/dir/?api=1&destination=${toLat},${toLng}`,
+		};
+	} catch (error) {
+		if (error instanceof Error && error.name === 'AbortError') {
+			throw new AppError(504, ERROR_CODES.DIRECTIONS_UNAVAILABLE, 'Dịch vụ chỉ đường quá thời gian chờ');
+		}
+		throw new AppError(502, ERROR_CODES.DIRECTIONS_UNAVAILABLE, 'Dịch vụ chỉ đường tạm thời không khả dụng');
+	} finally {
+		clearTimeout(timer);
+	}
 }

@@ -16,13 +16,16 @@ interface AuthLeafletMapProps {
   activeRoomId: string | null;
   selectionToken: number;
   onActiveRoomChange: (id: string) => void;
+  onMapReady?: (map: import('leaflet').Map) => void;
 }
 
-export default function AuthLeafletMap({ rooms, activeRoomId, selectionToken, onActiveRoomChange }: AuthLeafletMapProps) {
+export default function AuthLeafletMap({ rooms, activeRoomId, selectionToken, onActiveRoomChange, onMapReady }: AuthLeafletMapProps) {
   return <LeafletMap
     center={[10.842, 106.744]}
     zoom={14}
     interactive
+    zoomControl={false}
+    onMapReady={onMapReady}
     activeListingId={activeRoomId}
     selectionToken={selectionToken}
     onListingSelect={onActiveRoomChange}

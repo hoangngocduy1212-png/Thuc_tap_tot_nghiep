@@ -105,16 +105,15 @@ export default function HomePage() {
   return <>
     <PublicNavigation />
     <main className="mx-auto max-w-[1320px] px-5 pb-16">
-      <section className="relative mt-6 overflow-hidden rounded-2xl bg-gray-900 px-7 py-9 text-white md:px-10 md:py-11">
+      <section className="relative mt-6 overflow-hidden rounded-2xl bg-gray-900 px-5 py-7 text-white sm:px-7 lg:px-10 lg:py-9">
         <img src={bannerImage} alt="Không gian phòng trọ sáng, gọn gàng" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gray-950/65" />
-        <div className="relative grid items-start gap-8 lg:gap-y-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="max-w-[720px] lg:col-span-2">
+        <div className="relative grid items-stretch gap-6 lg:grid-cols-[minmax(0,3fr)_clamp(440px,35vw,480px)] lg:gap-10">
+          <div className="flex min-w-0 flex-col">
             <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-red-200">Vinrent · Tìm phòng dễ hơn</p>
-            <h1 className="max-w-[650px] text-[34px] font-extrabold leading-[1.2] md:text-[42px]">Tìm trọ ưng ý, gần mọi tiện ích</h1>
+            <h1 className="max-w-[650px] whitespace-normal text-[34px] font-extrabold leading-[1.2] md:text-[42px] lg:whitespace-nowrap lg:text-[36px] xl:text-[42px]">Tìm trọ ưng ý, gần mọi tiện ích</h1>
             <p className="mt-3 text-[14px] text-white/85">Tin đăng được duyệt trước khi hiển thị.</p>
-          </div>
-            <div className="max-w-[680px] rounded-xl bg-white p-2 text-ink shadow-xl lg:col-start-1 lg:row-start-2 lg:self-end">
+            <div className="mt-6 rounded-xl bg-white p-2 text-ink shadow-xl lg:mt-auto">
               <div role="tablist" aria-label="Cách tìm phòng" className="flex gap-1 border-b border-gray-100 px-1 pb-2">
                 <button role="tab" aria-selected={mode === 'ai'} type="button" onClick={() => setMode('ai')} className={`rounded-lg px-4 py-2 text-[13px] font-bold ${mode === 'ai' ? 'bg-red-50 text-vinrent' : 'text-gray-500 hover:bg-gray-50'}`}>Tìm bằng AI</button>
                 <button role="tab" aria-selected={mode === 'filters'} type="button" onClick={() => setMode('filters')} className={`rounded-lg px-4 py-2 text-[13px] font-bold ${mode === 'filters' ? 'bg-red-50 text-vinrent' : 'text-gray-500 hover:bg-gray-50'}`}>Bộ lọc</button>
@@ -145,18 +144,17 @@ export default function HomePage() {
                 </div>}
               </form>
             </div>
+          </div>
 
-          <div className="justify-self-start lg:col-start-2 lg:row-start-2 lg:justify-self-end">
-            <div className="mb-2 flex items-center justify-between gap-3">
+          <div className="min-w-0 lg:flex lg:flex-col">
+            <div className="mb-2 flex h-5 items-center justify-between gap-3">
               <span className="text-[12px] font-semibold text-white">Phòng trọ quanh bạn</span>
-              {locationState === 'failed' && <span className="text-[11px] text-white/80">Chưa lấy được vị trí</span>}
             </div>
-            <div
-              className="relative h-[200px] w-[min(280px,calc(100vw-64px))] overflow-hidden rounded-xl border-[3px] border-white shadow-2xl"
-            >
+            <div className="relative h-[240px] w-full overflow-hidden rounded-xl border-[3px] border-white shadow-2xl sm:h-[260px] lg:h-[320px]">
               <LeafletMap
                 interactive={false}
-                showAttribution={false}
+                showAttribution={true}
+                className="home-minimap-map"
                 center={currentPosition ?? THU_DUC_CENTER}
                 zoom={14}
                 currentPosition={currentPosition}
@@ -171,8 +169,11 @@ export default function HomePage() {
                 }))}
               />
               <a href="/search?view=map" aria-label="Mở bản đồ tìm phòng" className="absolute inset-0 z-[450] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-300" />
-              {locationState === 'prompt' && <button type="button" onClick={(event) => { event.stopPropagation(); requestLocation(); }} className="absolute bottom-3 left-3 z-[500] rounded-lg bg-white px-3 py-2 text-[11px] font-bold text-ink shadow-lg hover:text-vinrent">Bật vị trí của tôi</button>}
-              {locationState === 'failed' && <span className="pointer-events-none absolute bottom-3 left-3 z-[500] rounded-lg bg-white/95 px-3 py-2 text-[11px] font-semibold text-gray-700">Chưa lấy được vị trí</span>}
+              {locationState === 'prompt' && <button type="button" onClick={(event) => { event.stopPropagation(); requestLocation(); }} className="absolute bottom-10 left-3 z-[500] rounded-lg bg-white px-3 py-2 text-[11px] font-bold text-ink shadow-lg hover:text-vinrent">Bật vị trí của tôi</button>}
+              {locationState === 'failed' && <div className="absolute bottom-10 left-3 z-[500] flex items-center gap-2 rounded-lg bg-white/95 px-2 py-1.5 text-[11px] text-gray-700 shadow-lg">
+                <span>Chưa lấy được vị trí</span>
+                <button type="button" onClick={(event) => { event.stopPropagation(); requestLocation(); }} className="rounded-md bg-vinrent px-2 py-1 font-bold text-white hover:bg-red-700">Thử lại</button>
+              </div>}
               <a href="/search?view=map" className="absolute bottom-3 right-3 z-[500] rounded-lg bg-white/95 px-3 py-2 text-[11px] font-bold text-vinrent">Mở bản đồ <span aria-hidden="true">↗</span></a>
             </div>
             {locationState === 'checking' && <p className="mt-1 text-[10px] text-white/70">Đang xác định vị trí...</p>}

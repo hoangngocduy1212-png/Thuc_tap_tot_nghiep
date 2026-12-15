@@ -12,6 +12,10 @@ import featuresRoutes from './modules/listings/features.routes';
 import searchRoutes from './modules/search/search.routes';
 import uploadsRoutes from './modules/uploads/uploads.routes';
 import savedRoutes from './modules/saved/saved.routes';
+import appointmentRoutes from './modules/appointments/appointments.routes';
+import reviewRoutes from './modules/reviews/reviews.routes';
+import reportRoutes from './modules/reports/reports.routes';
+import chatRoutes from './modules/chat/chat.routes';
 
 export const app = express();
 
@@ -37,6 +41,10 @@ app.use(API, featuresRoutes);
 app.use(API, searchRoutes);
 app.use(API, uploadsRoutes);
 app.use(API, savedRoutes);
+app.use(API, appointmentRoutes);
+app.use(API, reviewRoutes);
+app.use(API, reportRoutes);
+app.use(API, chatRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

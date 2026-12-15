@@ -21,6 +21,7 @@ conversationSchema.index({ participantIds: 1, updatedAt: -1 });
 conversationSchema.index({ guestSessionId: 1 }, { sparse: true });
 conversationSchema.index({ listingId: 1 }, { sparse: true });
 conversationSchema.index({ postId: 1 }, { sparse: true });
+conversationSchema.index({ listingId: 1, participantIds: 1, type: 1 }, { unique: true, sparse: true, partialFilterExpression: { type: 'landlord' } });
 
 export type IConversation = InferSchemaType<typeof conversationSchema>;
 export const Conversation = model('Conversation', conversationSchema);

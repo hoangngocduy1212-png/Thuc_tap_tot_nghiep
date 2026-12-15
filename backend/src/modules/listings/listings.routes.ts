@@ -3,10 +3,13 @@ import { ADMIN_ROLE, LANDLORD_ROLE } from '../../constants/roles';
 import { requireAuth, optionalAuth } from '../../middlewares/auth';
 import { requireRole } from '../../middlewares/requireRole';
 import { validate } from '../../middlewares/validate';
+import { directionsLimiter } from '../../middlewares/rateLimiter';
 import * as controller from './listings.controller';
 import {
 	adminListingQuerySchema,
 	createListingSchema,
+	directionsQuerySchema,
+	listingDirectionsQuerySchema,
 	landlordListingQuerySchema,
 	listingIdParamsSchema,
 	lockListingSchema,
@@ -22,6 +25,7 @@ const router = Router();
 router.get('/listings/map', validate({ query: mapListingQuerySchema }), controller.listMap);
 router.get('/listings', validate({ query: publicListingQuerySchema }), controller.listPublic);
 router.get('/listings/:id', optionalAuth, validate({ params: listingIdParamsSchema }), controller.getPublic);
+router.get('/listings/:id/similar', validate({ params: listingIdParamsSchema }), controller.listSimilar);
 
 router.get('/landlord/listings', requireAuth, requireRole(LANDLORD_ROLE), validate({ query: landlordListingQuerySchema }), controller.listLandlord);
 router.post('/landlord/listings', requireAuth, requireRole(LANDLORD_ROLE), validate({ body: createListingSchema }), controller.createLandlord);
@@ -39,5 +43,8 @@ router.post('/admin/listings/:id/approve', requireAuth, requireRole(ADMIN_ROLE),
 router.post('/admin/listings/:id/reject', requireAuth, requireRole(ADMIN_ROLE), validate({ params: listingIdParamsSchema, body: rejectListingSchema }), controller.rejectAdmin);
 router.post('/admin/listings/:id/lock', requireAuth, requireRole(ADMIN_ROLE), validate({ params: listingIdParamsSchema, body: lockListingSchema }), controller.lockAdmin);
 router.post('/admin/listings/:id/unlock', requireAuth, requireRole(ADMIN_ROLE), validate({ params: listingIdParamsSchema }), controller.unlockAdmin);
+
+router.get('/directions', directionsLimiter, validate({ query: directionsQuerySchema }), controller.getDirections);
+router.get('/listings/:id/directions', directionsLimiter, validate({ params: listingIdParamsSchema, query: listingDirectionsQuerySchema }), controller.getListingDirections);
 
 export default router;
