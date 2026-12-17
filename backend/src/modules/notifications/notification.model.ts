@@ -5,9 +5,12 @@ const notificationSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // người nhận
     type: { type: String, enum: NOTIFICATION_TYPE, required: true },
+    title: { type: String, required: true },
+    message: { type: String, required: true },
     // Đối tượng liên quan (đa hình) để bấm vào mở đúng trang
     refType: { type: String },
     refId: { type: Schema.Types.ObjectId },
+    refStatus: { type: String },
     read: { type: Boolean, default: false },
   },
   { timestamps: { createdAt: true, updatedAt: false }, collection: 'notifications' },

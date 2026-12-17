@@ -32,6 +32,14 @@ export const APPOINTMENT_STATUS = [
 ] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUS)[number];
 
+export const APPOINTMENT_REMINDER_CONFIG = {
+  scanIntervalMs: 60_000,
+  reminderOffsetsMs: [24 * 60 * 60_000, 60 * 60_000],
+  responseDeadlineLeadMs: 2 * 60 * 60_000,
+  resultReminderDelayMs: 60 * 60_000,
+  unconfirmedDelayMs: 48 * 60 * 60_000,
+} as const;
+
 // ---- Xác nhận thuê ----
 export const TENANCY_STATUS = ['pending', 'active', 'declined', 'expired', 'revoked'] as const;
 
@@ -56,6 +64,8 @@ export const NOTIFICATION_TYPE = [
   'listing_approved', 'listing_rejected', 'listing_revision_rejected',
   'listing_submitted',
   'appointment_new', 'appointment_updated',
+  'appointment_reminder', 'appointment_deadline', 'appointment_expired',
+  'appointment_need_result', 'appointment_unconfirmed',
   'tenancy_invited', 'tenancy_confirmed',
   'post_liked', 'post_commented', 'comment_replied',
   'report_new', 'report_escalated', 'report_resolved',

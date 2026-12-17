@@ -6,16 +6,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from '@/features/auth/components/Logo';
 import { getCurrentUser } from '@/features/auth/api/auth.api';
 import { useAuthStore } from '@/store/authStore';
-
-function BellLink() {
-  return <Link href="/notifications" aria-label="Thông báo" title="Thông báo" className="relative grid h-9 w-9 place-items-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-vinrent">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-  </Link>;
-}
+import { NotificationBell } from './NotificationBell';
 
 const personalRoutes = {
   renter: [
-    ['Lịch sử xem', '/me/history'], ['Đánh giá', '/me/reviews'],
+    ['Lịch hẹn', '/me/appointments'], ['Lịch sử xem', '/me/history'], ['Đánh giá', '/me/reviews'],
     ['Lời mời thuê', '/me/tenancies'], ['Bài ở ghép của tôi', '/me/roommate-posts'],
   ],
   landlord: [
@@ -70,7 +65,7 @@ export function PublicNavigation() {
       </nav>
       <div className="flex shrink-0 items-center gap-2">
         {user ? <>
-          {(user.role === 'renter' || user.role === 'landlord') && <BellLink />}
+          {(user.role === 'renter' || user.role === 'landlord') && <NotificationBell role={user.role} />}
           <details className="relative" open={menuOpen} onToggle={(event) => setMenuOpen(event.currentTarget.open)}>
             <summary aria-label="Mở menu tài khoản" className="flex cursor-pointer list-none items-center gap-2 rounded-full p-1 hover:bg-gray-50">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-red-50 text-[12px] font-extrabold text-vinrent">{user.name.trim().charAt(0).toUpperCase()}</span>

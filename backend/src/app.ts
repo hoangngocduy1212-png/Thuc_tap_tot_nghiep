@@ -16,14 +16,19 @@ import appointmentRoutes from './modules/appointments/appointments.routes';
 import reviewRoutes from './modules/reviews/reviews.routes';
 import reportRoutes from './modules/reports/reports.routes';
 import chatRoutes from './modules/chat/chat.routes';
+import notificationsRoutes from './modules/notifications/notifications.routes';
 
 export const app = express();
+
+const corsOrigins = env.NODE_ENV === 'development'
+  ? [env.CLIENT_URL, 'http://localhost:3000', 'http://127.0.0.1:3000']
+  : env.CLIENT_URL;
 
 // Khi chạy sau proxy (Render, Vercel, Nginx) cần bật để rate limit lấy đúng IP người dùng
 app.set('trust proxy', 1);
 
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/health', (_req, res) => {
@@ -45,6 +50,7 @@ app.use(API, appointmentRoutes);
 app.use(API, reviewRoutes);
 app.use(API, reportRoutes);
 app.use(API, chatRoutes);
+app.use(API, notificationsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

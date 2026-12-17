@@ -67,3 +67,8 @@ export async function updateLandlordRoomStatus(id: string, roomStatus: 'availabl
 export async function setLandlordListingVisibility(id: string, visible: boolean): Promise<void> {
   await apiClient.post(`/landlord/listings/${id}/${visible ? 'show' : 'hide'}`);
 }
+
+export async function getLandlordListings(): Promise<PublicListing[]> {
+  const { data } = await apiClient.get<ApiSuccess<{ listings: PublicListing[] }>>('/landlord/listings', { params: { page: 1, limit: 50 } });
+  return data.data.listings;
+}

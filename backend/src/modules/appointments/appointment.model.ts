@@ -11,6 +11,10 @@ const appointmentSchema = new Schema(
     note: { type: String, trim: true, maxlength: 500 },
     status: { type: String, enum: APPOINTMENT_STATUS, default: 'pending' },
     respondBy: { type: Date }, // hạn phản hồi của lượt hiện tại
+    reminders: {
+      type: [{ key: { type: String, required: true }, sentAt: { type: Date, required: true } }],
+      default: [],
+    },
     completedBy: { type: Schema.Types.ObjectId, ref: 'User' },
     cancelledBy: { type: Schema.Types.ObjectId, ref: 'User' },
     cancelledAt: { type: Date },
@@ -28,6 +32,7 @@ appointmentSchema.index({ renterId: 1, status: 1 });
 appointmentSchema.index({ landlordId: 1, status: 1 });
 // Job quét lịch quá hạn
 appointmentSchema.index({ status: 1, respondBy: 1 });
+appointmentSchema.index({ status: 1, time: 1 });
 
 export type IAppointment = InferSchemaType<typeof appointmentSchema>;
 export const Appointment = model('Appointment', appointmentSchema);

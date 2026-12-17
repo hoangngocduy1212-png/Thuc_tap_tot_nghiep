@@ -217,9 +217,9 @@ Tạo/đo bộ câu thử: `npm run generate:ai-testset` tạo `scripts/data/ai-
 | Method | Endpoint | Quyền | Mô tả |
 | --- | --- | --- | --- |
 | POST | `/appointments` | R | Body: `listingId, time, note`. Kiểm tra: tin `approved` + `available`; giờ tương lai, đúng khung 30 phút; không trùng lịch `confirmed`; người thuê ≤ 3 lịch `pending`. `respondBy = min(now+24h, time)` |
-| GET | `/appointments/me` | R | Lịch của tôi, lọc `status` |
-| GET | `/landlord/appointments` | L | Lịch gửi tới tôi, lọc `status, listingId` |
-| GET | `/appointments/:id` | R, L (liên quan) | Chi tiết |
+| GET | `/appointments/me` | R | Lịch của tôi; lọc `status, bucket=action\|upcoming\|done\|closed`; `listingId` có tên, địa chỉ, giá, ảnh và vị trí; `meta.tabCounts` có số theo toàn bộ lịch và `waiting` |
+| GET | `/landlord/appointments` | L | Lịch gửi tới tôi; lọc `status, listingId, bucket=response\|upcoming\|result\|closed`; `listingId` có tên, địa chỉ, giá, ảnh và vị trí; `renterId` chỉ có tên (không có điện thoại); `meta.tabCounts` có số theo toàn bộ lịch |
+| GET | `/appointments/:id` | R, L (liên quan) | Chi tiết appointment kèm metadata tin và tên hai bên; chỉ bên thuộc lịch được xem |
 | POST | `/appointments/:id/confirm` | L | `pending` → `confirmed` |
 | POST | `/appointments/:id/reject` | L | `pending` → `rejected` |
 | POST | `/appointments/:id/counter` | L | Body: `proposedTime` → `counter`; đặt `respondBy` mới cho người thuê |
@@ -229,7 +229,7 @@ Tạo/đo bộ câu thử: `npm run generate:ai-testset` tạo `scripts/data/ai-
 | POST | `/appointments/:id/noshow` | L | Sau giờ hẹn: `confirmed` → `noshow` |
 | POST | `/appointments/:id/arrived` | R | "Tôi đã đến" – chỉ khi chủ trọ chưa thao tác: → `completed`, `completedBy = renter` |
 
-Job nền: `pending/counter` quá `respondBy` → `expired`; `confirmed` quá 48 giờ sau giờ hẹn mà không ai thao tác → `unconfirmed`.
+Job nền chạy mỗi phút. Nhắc người thuê và chủ trọ trước giờ hẹn 24 giờ/1 giờ; nhắc đúng bên phản hồi khi còn tối đa 2 giờ tới `respondBy`; sau giờ hẹn 1 giờ nhắc chốt kết quả; `pending/counter` quá `respondBy` → `expired`; `confirmed` quá 48 giờ sau giờ hẹn mà không ai thao tác → `unconfirmed`. Mỗi mốc được claim nguyên tử trong `appointments.reminders`, không lặp khi cron chạy lại. Nội dung dùng múi giờ `Asia/Ho_Chi_Minh`.
 
 ---
 
@@ -324,12 +324,12 @@ Job nền: bài `looking` quá 60 ngày không cập nhật → `closed`.
 
 | Method | Endpoint | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/notifications` | A | Lọc `read=false`, phân trang |
+| GET | `/notifications` | A | Phân trang, hỗ trợ `unread=true`; trả `title`, `message`, `refType`, `refId`, `refStatus` và `unreadCount` |
 | GET | `/notifications/unread-count` | A | Số trên chuông |
 | POST | `/notifications/:id/read` | A | Đánh dấu đã đọc |
 | POST | `/notifications/read-all` | A | Đọc hết |
 
-Loại thông báo (`type`): `listing_submitted`, `listing_approved`, `listing_rejected`, `listing_revision_rejected`, `appointment_new`, `appointment_updated`, `tenancy_invited`, `tenancy_confirmed`, `post_liked` (gộp nhiều like), `post_commented`, `comment_replied`, `report_new`, `report_escalated`, `report_resolved`, `conversation_waiting`.
+Loại thông báo (`type`): `listing_submitted`, `listing_approved`, `listing_rejected`, `listing_revision_rejected`, `appointment_new`, `appointment_updated`, `appointment_reminder`, `appointment_deadline`, `appointment_expired`, `appointment_need_result`, `appointment_unconfirmed`, `tenancy_invited`, `tenancy_confirmed`, `post_liked` (gộp nhiều like), `post_commented`, `comment_replied`, `report_new`, `report_escalated`, `report_resolved`, `conversation_waiting`. Notification appointment có `refStatus` để điều hướng theo vai trò và mở đúng tab/thẻ qua `refId`.
 
 ---
 
@@ -360,7 +360,7 @@ Phòng: `user:<id>` (thông báo cá nhân) · `conversation:<id>` · `cskh:queu
 | Server → Client | `conversation:escalated` | `{ conversationId }` → phát vào `cskh:queue` |
 | Server → Client | `conversation:claimed` | `{ conversationId, assignedTo }` |
 | Server → Client | `conversation:closed` | `{ conversationId }` |
-| Server → Client | `notification:new` | `{ notification }` → phòng `user:<id>` |
+| Server → Client | `notification:new` | Notification đã lưu (`title`, `message`, `refType`, `refId`, `refStatus`) → phòng `user:<id>`; client tải lại REST khi tải trang để phục hồi khi mất socket |
 
 Không có CSKH trực tuyến: hội thoại ở lại hàng đợi, người dùng nhận thông báo "sẽ phản hồi trong giờ làm việc".
 
@@ -370,8 +370,9 @@ Không có CSKH trực tuyến: hội thoại ở lại hàng đợi, người d
 
 | Job | Chu kỳ gợi ý | Việc làm |
 | --- | --- | --- |
-| `expireAppointments` | 5 phút | `pending/counter` quá `respondBy` → `expired`, báo hai bên |
-| `markUnconfirmedAppointments` | 1 giờ | `confirmed` quá 48 giờ sau giờ hẹn → `unconfirmed` |
+| `expireAppointments` | 1 phút | `pending/counter` quá `respondBy` → `expired`, báo hai bên |
+| `appointmentReminders` | 1 phút | Nhắc trước hẹn 24h/1h cho hai bên; deadline 2h cho bên cần phản hồi; cần chốt kết quả sau 1h cho hai bên |
+| `markUnconfirmedAppointments` | 1 phút | `confirmed` quá 48 giờ sau giờ hẹn → `unconfirmed`, báo hai bên và gợi ý người thuê liên hệ CSKH |
 | `expireTenancyInvites` | 1 giờ | `pending` quá 7 ngày → `expired` |
 | `closeStaleRoommatePosts` | 1 ngày | `looking` quá 60 ngày không cập nhật → `closed` |
 | TTL `viewHistory` | MongoDB tự chạy | Xóa sau 90 ngày |

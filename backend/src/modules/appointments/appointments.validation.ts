@@ -21,6 +21,7 @@ export const counterAppointmentSchema = z.object({
 
 export const appointmentListQuerySchema = z.object({
   status: z.enum(['pending','confirmed','counter','rejected','expired','completed','noshow','unconfirmed','cancelled']).optional(),
+  bucket: z.enum(['action', 'upcoming', 'done', 'closed', 'response', 'result']).optional(),
   listingId: objectIdSchema.optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(50).default(20),
