@@ -67,7 +67,7 @@ vinrent/
 └── README.md
 ```
 
-## 2. Quy ước để dễ sửa sau này
+## 2. Quy ước 
 
 - **Muốn đổi một chức năng** → mở đúng thư mục module (backend) hoặc feature (frontend); không phải lục nhiều nơi.
 - **Backend:** `routes` chỉ khai báo đường dẫn + middleware quyền; `controller` nhận/trả HTTP; `service` chứa nghiệp vụ và transaction; `validation` kiểm tra đầu vào; `model` là schema Mongoose (khớp tài liệu *Collection MongoDB*).
