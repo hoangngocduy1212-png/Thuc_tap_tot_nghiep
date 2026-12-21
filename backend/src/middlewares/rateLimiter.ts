@@ -64,3 +64,15 @@ export const directionsLimiter = rateLimit({
   keyGenerator: (req) => `ip:${req.ip ?? 'unknown'}`,
   handler: (_req, _res, next) => next(new AppError(429, ERROR_CODES.RATE_LIMITED, 'Bạn thao tác chỉ đường quá nhiều lần, vui lòng thử lại sau')),
 });
+
+export function createChatMessageLimiter(skipInTests = env.NODE_ENV === 'test') {
+  return rateLimit({
+    windowMs: 60_000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => skipInTests,
+    keyGenerator: (req) => req.auth?.userId ? `account:${req.auth.userId}` : `ip:${req.ip ?? 'unknown'}`,
+    handler: (_req, _res, next) => next(new AppError(429, ERROR_CODES.RATE_LIMITED, 'Bạn gửi tin nhắn quá nhanh, vui lòng thử lại sau')),
+  });
+}

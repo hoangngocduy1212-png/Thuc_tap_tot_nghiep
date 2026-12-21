@@ -3,19 +3,30 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import * as service from './chat.service';
 
 export const openByListing = asyncHandler(async (req, res) => {
-  const conversation = await service.openLandlordConversation(req.user!.id, req.params.id);
-  sendSuccess(res, { conversationId: String(conversation._id), conversation }, { status: 201 });
+  const result = await service.openLandlordConversation(req.user!.id, req.params.id);
+  sendSuccess(res, { conversationId: String(result.conversation._id), conversation: result.conversation, created: result.created }, { status: result.created ? 201 : 200 });
 });
 
 export const openByBody = asyncHandler(async (req, res) => {
   const body = req.body as { listingId: string };
-  const conversation = await service.openLandlordConversation(req.user!.id, body.listingId);
-  sendSuccess(res, { conversationId: String(conversation._id), conversation }, { status: 201 });
+  const result = await service.openLandlordConversation(req.user!.id, body.listingId);
+  sendSuccess(res, { conversationId: String(result.conversation._id), conversation: result.conversation, created: result.created }, { status: result.created ? 201 : 200 });
+});
+
+export const openFromAppointment = asyncHandler(async (req, res) => {
+  const body = req.body as { appointmentId: string };
+  const result = await service.openAppointmentConversation(req.user!.id, body.appointmentId);
+  sendSuccess(res, { conversationId: String(result.conversation._id), conversation: result.conversation, created: result.created }, { status: result.created ? 201 : 200 });
 });
 
 export const list = asyncHandler(async (req, res) => {
-  const type = typeof req.query.type === 'string' ? req.query.type : undefined;
-  sendSuccess(res, { conversations: await service.listConversations(req.user!.id, type) });
+  const query = req.query as unknown as { type?: string; listingId?: string; page: number; limit: number };
+  const result = await service.listConversations(req.user!.id, query);
+  sendSuccess(res, result.conversations, { meta: result.meta });
+});
+
+export const detail = asyncHandler(async (req, res) => {
+  sendSuccess(res, { conversation: await service.getConversation(req.params.id, req.user!.id) });
 });
 
 export const messages = asyncHandler(async (req, res) => {
@@ -24,6 +35,11 @@ export const messages = asyncHandler(async (req, res) => {
 });
 
 export const send = asyncHandler(async (req, res) => {
-  const message = await service.sendMessage(req.params.id, req.user!.id, (req.body as { content: string }).content);
+  const body = req.body as { content: string; clientId?: string };
+  const message = await service.sendMessage(req.params.id, req.user!.id, body.content, body.clientId);
   sendSuccess(res, { message }, { status: 201 });
+});
+
+export const read = asyncHandler(async (req, res) => {
+  sendSuccess(res, await service.markConversationRead(req.params.id, req.user!.id));
 });

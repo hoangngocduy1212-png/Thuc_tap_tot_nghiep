@@ -7,6 +7,7 @@ interface NotificationState {
 	setNotifications: (notifications: NotificationItem[], unreadCount: number) => void;
 	addNotification: (notification: NotificationItem) => void;
 	markRead: (id: string) => void;
+	markAllRead: () => void;
 }
 
 export const useNotificationStore = create<NotificationState>((set) => ({
@@ -28,4 +29,8 @@ export const useNotificationStore = create<NotificationState>((set) => ({
 			unreadCount: Math.max(0, state.unreadCount - 1),
 		};
 	}),
+	markAllRead: () => set((state) => ({
+		notifications: state.notifications.map((notification) => ({ ...notification, read: true })),
+		unreadCount: 0,
+	})),
 }));

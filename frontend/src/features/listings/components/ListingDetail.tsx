@@ -105,9 +105,11 @@ export function ListingDetail({ id }: { id: string }) {
     }
     void loadListing();
     if (user?.role === 'renter') {
-      getSavedListingIds().then(() => setSaved(isListingSaved(id))).catch(() => undefined);
-      getMyAppointments().then(setAppointments).catch(() => setAppointments([]));
-      getListingReviewEligibility(id).then(setReviewEligibility).catch(() => setReviewEligibility({ canReview: false, appointmentId: null, review: null }));
+      void Promise.all([
+        getSavedListingIds().then(() => setSaved(isListingSaved(id))).catch(() => undefined),
+        getMyAppointments().then(setAppointments).catch(() => setAppointments([])),
+        getListingReviewEligibility(id).then(setReviewEligibility).catch(() => setReviewEligibility({ canReview: false, appointmentId: null, review: null })),
+      ]);
     }
     return () => { active = false; };
   }, [id, user?.role]);
@@ -201,12 +203,13 @@ export function ListingDetail({ id }: { id: string }) {
 
   async function openChat() {
     if (!user) { router.push(`/login?returnTo=${encodeURIComponent(`/listings/${id}`)}`); return; }
+    if (user.role !== 'renter') return;
     try {
       const { openLandlordConversation } = await import('@/features/chat/api/chat.api');
       const conversation = await openLandlordConversation(id);
-      router.push(`/me/chat?conversationId=${conversation.id}`);
-    } catch {
-      router.push('/me/chat');
+      router.push(`/me/chat/${conversation.id}${conversation.created ? '?focus=1' : ''}`);
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : 'Không thể mở cuộc trò chuyện.');
     }
   }
 
@@ -234,7 +237,8 @@ export function ListingDetail({ id }: { id: string }) {
         <nav className="min-w-0 text-[12px] text-gray-500" aria-label="Đường dẫn"><button type="button" onClick={() => window.history.length > 1 ? router.back() : router.push('/search')} className="mr-2 inline-flex items-center gap-1 font-bold text-gray-700 hover:text-vinrent"><Icon name="back" size={15} /> Quay lại</button><Link href="/" className="hover:text-vinrent">Trang chủ</Link><span className="mx-1.5">›</span><span className="max-w-32 inline-block truncate align-bottom">{listing.address || 'Khu vực'}</span><span className="mx-1.5">›</span><span className="max-w-44 inline-block truncate align-bottom text-gray-700">{listing.title}</span></nav>
       </div>
 
-      {listing.roomStatus === 'full' && <div role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-[13px] font-semibold text-gray-700">Phòng hiện đã hết phòng. Bạn vẫn có thể xem thông tin, nhưng không thể đặt lịch.</div>}
+      {listing.roomStatus === 'full' && !listing.activeTenancy && <div role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-[13px] font-semibold text-gray-700">Phòng hiện đã hết phòng. Bạn vẫn có thể xem thông tin, nhưng không thể đặt lịch.</div>}
+      {listing.activeTenancy && listing.roomStatus === 'full' && <div role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-[13px] font-semibold text-green-800">Bạn đang thuê phòng này{listing.activeTenancy.respondedAt ? ` · Xác nhận từ ngày ${new Date(listing.activeTenancy.respondedAt).toLocaleDateString('vi-VN')}` : ''}</div>}
       {isOwnListing && listing.pendingRevision && <div role="status" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-800">Bản sửa đang chờ admin duyệt</div>}
       {user?.role === 'admin' && listing.status && <div className="mb-4 inline-flex rounded-full bg-red-50 px-3 py-1.5 text-[11px] font-bold text-vinrent">Admin · {LISTING_STATUS_LABELS[(listing.status as keyof typeof LISTING_STATUS_LABELS) || 'draft']}</div>}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -283,11 +287,11 @@ export function ListingDetail({ id }: { id: string }) {
           {similar.length > 0 && <section><p className="text-[11px] font-bold uppercase tracking-[0.1em] text-vinrent">Có thể bạn thích</p><h2 className="mt-1 text-[20px] font-extrabold text-ink">Tin tương tự</h2><div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{similar.slice(0, 4).map((item) => <ListingCard key={item._id} listing={item} />)}</div></section>}
         </div>
 
-        <aside className="hidden lg:sticky lg:top-[84px] lg:block">{isOwnListing ? <OwnerManagementCard listing={listing} /> : restrictedRole ? <RestrictedInfoCard listing={listing} /> : <ContactCard listing={listing} pendingCount={pendingCount} onAppointment={() => setAppointmentOpen(true)} onChat={() => void openChat()} onCall={sendCallClick} onReport={() => setReportOpen(true)} />}</aside>
+        <aside className="hidden lg:sticky lg:top-[84px] lg:block">{isOwnListing ? <OwnerManagementCard listing={listing} /> : restrictedRole ? <RestrictedInfoCard listing={listing} /> : <ContactCard listing={listing} pendingCount={pendingCount} activeTenancy={listing.activeTenancy} onAppointment={() => setAppointmentOpen(true)} onChat={() => void openChat()} onCall={sendCallClick} onReport={() => setReportOpen(true)} />}</aside>
       </div>
     </main>
 
-    {!restrictedRole && !isOwnListing && <div className="fixed inset-x-0 bottom-0 z-[900] border-t border-gray-200 bg-white p-3 shadow-[0_-8px_24px_rgba(15,23,42,.10)] lg:hidden"><div className="mx-auto flex max-w-[1320px] items-center gap-3"><div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase text-gray-500">Giá thuê</p><p className="truncate text-[17px] font-extrabold text-vinrent">{listing.price.toLocaleString('vi-VN')} đ / tháng</p></div><button type="button" disabled={listing.roomStatus === 'full'} onClick={() => user ? setAppointmentOpen(true) : router.push(`/login?returnTo=${encodeURIComponent(`/listings/${id}`)}`)} className="h-11 rounded-lg bg-vinrent px-4 text-[13px] font-bold text-white disabled:bg-gray-300">Đặt lịch xem</button></div></div>}
+    {!restrictedRole && !isOwnListing && <div className="fixed inset-x-0 bottom-0 z-[900] border-t border-gray-200 bg-white p-3 shadow-[0_-8px_24px_rgba(15,23,42,.10)] lg:hidden"><div className="mx-auto flex max-w-[1320px] items-center gap-2">{listing.activeTenancy ? <><div className="min-w-0 flex-1 rounded-lg border border-green-200 bg-green-50 px-3 py-2"><p className="text-[11px] font-bold leading-4 text-green-800">Bạn đang thuê phòng này</p>{listing.activeTenancy.respondedAt && <p className="text-[10px] text-green-700">Xác nhận từ ngày {new Date(listing.activeTenancy.respondedAt).toLocaleDateString('vi-VN')}</p>}<Link href="/me/roommate-posts" className="mt-1 block text-[10px] font-bold text-green-800 underline">Đăng bài tìm người ở ghép</Link></div><button type="button" onClick={() => void openChat()} className="h-11 shrink-0 rounded-lg border border-red-200 px-3 text-[12px] font-bold text-vinrent">Nhắn tin</button></> : <><div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase text-gray-500">Giá thuê</p><p className="truncate text-[17px] font-extrabold text-vinrent">{listing.price.toLocaleString('vi-VN')} đ / tháng</p></div><button type="button" onClick={() => void openChat()} className="h-11 rounded-lg border border-red-200 px-3 text-[12px] font-bold text-vinrent">Nhắn tin</button><button type="button" disabled={listing.roomStatus === 'full'} onClick={() => user ? setAppointmentOpen(true) : router.push(`/login?returnTo=${encodeURIComponent(`/listings/${id}`)}`)} className="h-11 rounded-lg bg-vinrent px-3 text-[12px] font-bold text-white disabled:bg-gray-300">Đặt lịch</button></>}</div></div>}
 
     {lightbox !== null && <Lightbox images={images} index={lightbox} title={listing.title} onIndex={setLightbox} onClose={() => setLightbox(null)} />}
     {appointmentOpen && <AppointmentModal listing={listing} pendingCount={pendingCount} onClose={() => setAppointmentOpen(false)} onSuccess={(message) => { setAppointmentOpen(false); setToast(message); router.refresh(); }} />}
@@ -297,9 +301,10 @@ export function ListingDetail({ id }: { id: string }) {
   </>;
 }
 
-function ContactCard({ listing, pendingCount, onAppointment, onChat, onCall, onReport }: {
+function ContactCard({ listing, pendingCount, activeTenancy, onAppointment, onChat, onCall, onReport }: {
   listing: PublicListing;
   pendingCount: number;
+  activeTenancy?: { _id: string; respondedAt?: string };
   onAppointment: () => void;
   onChat: () => void;
   onCall: () => void;
@@ -316,8 +321,7 @@ function ContactCard({ listing, pendingCount, onAppointment, onChat, onCall, onR
       <span className="grid h-11 w-11 place-items-center rounded-full bg-red-50 text-[16px] font-extrabold text-vinrent">{ownerName.trim().charAt(0).toUpperCase()}</span>
       <div className="min-w-0"><p className="text-[10px] font-bold uppercase text-gray-400">Chủ trọ</p><p className="truncate text-[14px] font-bold text-ink">{ownerName}</p></div>
     </div>
-    <button type="button" disabled={pendingCount >= 3 || listing.roomStatus === 'full'} onClick={onAppointment} className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-vinrent text-[13px] font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-300"> <Icon name="calendar" size={17} /> Đặt lịch xem phòng</button>
-    {pendingCount >= 3 && <p className="mt-2 text-[11px] leading-4 text-red-600">Bạn đã có 3 lịch đang chờ. Hãy hủy hoặc chờ chủ trọ xử lý.</p>}
+    {activeTenancy ? <div className="mt-5 rounded-lg border border-green-200 bg-green-50 p-3"><p className="text-[12px] font-bold text-green-800">Bạn đang thuê phòng này</p>{activeTenancy.respondedAt && <p className="mt-1 text-[11px] text-green-700">Xác nhận từ ngày {new Date(activeTenancy.respondedAt).toLocaleDateString('vi-VN')}</p>}<Link href="/me/roommate-posts" className="mt-2 inline-block text-[11px] font-bold text-green-800 underline-offset-2 hover:underline">Đăng bài tìm người ở ghép</Link></div> : <><button type="button" disabled={pendingCount >= 3 || listing.roomStatus === 'full'} onClick={onAppointment} className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-vinrent text-[13px] font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-300"> <Icon name="calendar" size={17} /> Đặt lịch xem phòng</button>{pendingCount >= 3 && <p className="mt-2 text-[11px] leading-4 text-red-600">Bạn đã có 3 lịch đang chờ. Hãy hủy hoặc chờ chủ trọ xử lý.</p>}</>}
     <button type="button" onClick={onChat} className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-200 text-[13px] font-bold text-gray-700 hover:border-red-200 hover:text-vinrent"><Icon name="chat" size={17} /> Nhắn tin</button>
     {user ? (listing.owner?.phone ? <a href={`tel:${listing.owner.phone}`} onClick={onCall} className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-200 text-[13px] font-bold text-gray-700 hover:border-red-200 hover:text-vinrent"><Icon name="phone" size={17} /> Gọi {listing.owner.phone}</a> : <p className="mt-3 text-center text-[12px] text-gray-500">Chủ trọ chưa cập nhật số điện thoại</p>) : <button type="button" onClick={() => router.push(`/login?returnTo=${encodeURIComponent(`/listings/${listing._id}`)}`)} className="mt-3 w-full text-center text-[12px] font-semibold text-vinrent hover:underline">Đăng nhập để xem số điện thoại</button>}
     <button type="button" onClick={onReport} className="mt-5 w-full text-center text-[11px] font-semibold text-gray-500 underline-offset-2 hover:text-vinrent hover:underline">Báo cáo tin này</button>

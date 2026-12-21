@@ -1,1 +1,5 @@
-export default function LandlordChatPage() { return <main className="p-6">Chat chủ trọ</main>; }
+import { ChatWorkspace } from '@/features/chat/components/ChatWorkspace';
+
+export default function LandlordChatPage() {
+	return <ChatWorkspace role="landlord" />;
+}

@@ -21,9 +21,10 @@ const DEFAULT_TITLES: Record<(typeof NOTIFICATION_TYPE)[number], string> = {
   listing_approved: 'Tin đăng được duyệt', listing_rejected: 'Tin đăng bị từ chối', listing_revision_rejected: 'Tin đăng cần chỉnh sửa',
   listing_submitted: 'Tin đăng mới cần duyệt', appointment_new: 'Lịch hẹn mới', appointment_updated: 'Lịch hẹn đã cập nhật',
   appointment_reminder: 'Nhắc lịch hẹn', appointment_deadline: 'Sắp hết hạn phản hồi', appointment_expired: 'Lịch hẹn hết hạn',
-  appointment_need_result: 'Cần chốt kết quả', appointment_unconfirmed: 'Lịch không xác nhận', tenancy_invited: 'Lời mời thuê',
+  appointment_need_result: 'Cần chốt kết quả', appointment_unconfirmed: 'Lịch không xác nhận', tenancy_invited: 'Lời mời phòng đang thuê',
   tenancy_confirmed: 'Xác nhận thuê', post_liked: 'Lượt thích mới', post_commented: 'Bình luận mới', comment_replied: 'Phản hồi bình luận',
   report_new: 'Báo cáo mới', report_escalated: 'Báo cáo được chuyển cấp', report_resolved: 'Báo cáo đã xử lý', conversation_waiting: 'Hội thoại cần hỗ trợ',
+  chat_new_message: 'Tin nhắn mới',
 };
 
 export function setNotificationRealtimeHook(hook: NotificationRealtimeHook | undefined): void {
@@ -51,14 +52,19 @@ export async function createNotification(input: CreateNotificationInput) {
 }
 
 export async function listNotifications(userId: string, query: { page: number; limit: number; unread?: string }) {
-  const filter = { userId, ...(query.unread === 'true' ? { read: false } : {}) };
+  const filter = {
+    userId,
+    ...(query.unread === 'true' ? { read: false } : query.unread === 'false' ? { read: true } : {}),
+  };
   const skip = (query.page - 1) * query.limit;
-  const [notifications, total, unreadCount] = await Promise.all([
+  const [notifications, total, unreadCount, readCount, allCount] = await Promise.all([
     Notification.find(filter).sort({ createdAt: -1 }).skip(skip).limit(query.limit).lean(),
     Notification.countDocuments(filter),
     Notification.countDocuments({ userId, read: false }),
+    Notification.countDocuments({ userId, read: true }),
+    Notification.countDocuments({ userId }),
   ]);
-  return { notifications, meta: { page: query.page, limit: query.limit, total, unreadCount } };
+  return { notifications, meta: { page: query.page, limit: query.limit, total, unreadCount, readCount, allCount } };
 }
 
 export async function markNotificationRead(userId: string, id: string) {

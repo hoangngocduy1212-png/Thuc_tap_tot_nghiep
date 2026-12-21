@@ -17,6 +17,7 @@ import reviewRoutes from './modules/reviews/reviews.routes';
 import reportRoutes from './modules/reports/reports.routes';
 import chatRoutes from './modules/chat/chat.routes';
 import notificationsRoutes from './modules/notifications/notifications.routes';
+import tenanciesRoutes from './modules/tenancies/tenancies.routes';
 
 export const app = express();
 
@@ -51,6 +52,7 @@ app.use(API, reviewRoutes);
 app.use(API, reportRoutes);
 app.use(API, chatRoutes);
 app.use(API, notificationsRoutes);
+app.use(API, tenanciesRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -14,6 +14,7 @@
     "seed:listings": "tsx scripts/seedListings.ts",
     "import:osm-amenities": "tsx scripts/importOsmAmenities.ts",
     "migrate:features": "tsx scripts/migrateFeatures.ts",
+    "migrate:chat-conversations": "tsx scripts/migrateChatConversations.ts",
     "generate:ai-testset": "tsx scripts/generateAiTestSet.ts",
     "eval:ai": "tsx scripts/evalAiSearch.ts"
   },

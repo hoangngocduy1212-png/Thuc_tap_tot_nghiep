@@ -23,6 +23,9 @@ function Icon({ type }: { type: NotificationItem['type'] }) {
 }
 
 function notificationHref(notification: NotificationItem, role: Role): string {
+	if (notification.type === 'chat_new_message' && notification.refType === 'conversation' && notification.refId) {
+		return `${role === 'landlord' ? '/landlord/chat' : '/me/chat'}/${notification.refId}`;
+	}
 	if (notification.refType === 'appointment' && notification.refId) {
 		const status = notification.refStatus ?? 'all';
 		return `${role === 'landlord' ? '/landlord/appointments' : '/me/appointments'}?status=${encodeURIComponent(status)}&refId=${encodeURIComponent(notification.refId)}`;
@@ -44,7 +47,7 @@ export function NotificationBell({ role }: { role: Role }) {
 	const refresh = useCallback(async () => {
 		setLoading(true);
 		try {
-			const result = await getNotifications();
+			const result = await getNotifications({ limit: 20 });
 			setNotifications(result.notifications, result.unreadCount);
 		} catch {
 			return;
@@ -57,11 +60,12 @@ export function NotificationBell({ role }: { role: Role }) {
 		if (!token) return;
 		void refresh();
 		const socket = connectNotificationSocket(token);
-		socket.on('notification:new', (notification: NotificationItem) => addNotification(notification));
+		const onNotificationNew = (notification: NotificationItem) => addNotification(notification);
+		socket.on('notification:new', onNotificationNew);
 		const onFocus = () => { if (document.visibilityState === 'visible') void refresh(); };
 		window.addEventListener('focus', onFocus);
 		return () => {
-			socket.disconnect();
+			socket.off('notification:new', onNotificationNew);
 			window.removeEventListener('focus', onFocus);
 		};
 	}, [token, addNotification, refresh]);

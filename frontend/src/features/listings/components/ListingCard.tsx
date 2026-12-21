@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { PublicListing } from '@/features/listings/types';
 import { getSavedListingIds, isListingSaved, saveListing, unsaveListing } from '@/features/saved/api/saved.api';
@@ -41,8 +42,8 @@ export function ListingCard({ listing, compact = false }: { listing: PublicListi
   }
 
   return <article className={`group overflow-hidden rounded-xl border border-gray-200 bg-white ${compact ? 'flex gap-3 p-3' : ''}`}>
-    <Link href={`/listings/${listing._id}`} className={compact ? 'h-24 w-28 shrink-0 overflow-hidden rounded-lg' : 'block aspect-[1.55] overflow-hidden'}>
-      <img src={listing.thumbnail || fallbackImage} onError={(event) => { if (event.currentTarget.src !== fallbackImage) event.currentTarget.src = fallbackImage; }} alt={listing.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+    <Link href={`/listings/${listing._id}`} className={compact ? 'relative h-24 w-28 shrink-0 overflow-hidden rounded-lg' : 'relative block aspect-[1.55] overflow-hidden'}>
+      <Image src={listing.thumbnail || fallbackImage} fill sizes={compact ? '112px' : '(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw'} alt={listing.title} className="object-cover transition duration-300 group-hover:scale-[1.03]" />
     </Link>
     <div className={compact ? 'min-w-0 flex-1 py-0.5' : 'p-4'}>
     {saveError && <p role="status" className="mb-1 text-[10px] text-red-600">{saveError}</p>}

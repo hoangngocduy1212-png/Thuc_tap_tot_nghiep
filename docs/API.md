@@ -287,11 +287,19 @@ Job nền: bài `looking` quá 60 ngày không cập nhật → `closed`.
 | --- | --- | --- | --- |
 | POST | `/chat/bot/messages` | G | Body: `content, conversationId?, guestSessionId?`. Tạo hội thoại `bot` nếu chưa có; trả câu trả lời bot. Lỗi AI → thông báo lỗi + gợi ý chuyển CSKH |
 | POST | `/chat/conversations/:id/escalate` | A | Chuyển CSKH khi: bấm "Gặp nhân viên", bot không chắc 2 lần liên tiếp, hoặc nội dung khiếu nại/báo cáo. `status → waiting_cskh`, giữ toàn bộ `messages`. Khách phải đăng nhập (gắn hội thoại theo `guestSessionId` vào tài khoản) |
-| POST | `/chat/conversations/landlord` | R | Body: `listingId` – mở/lấy hội thoại với chủ trọ. Tin `hidden/locked` hoặc tài khoản bị khóa → từ chối |
-| GET | `/chat/conversations` | A | Hội thoại của tôi, lọc `type` |
-| GET | `/chat/conversations/:id/messages` | A (thành viên) | Cursor: `before, limit` |
-| POST | `/chat/conversations/:id/messages` | A (thành viên) | Body: `content` (dự phòng khi mất Socket) |
+| POST | `/chat/conversations/landlord` | R | Body: `listingId`. Tìm/tạo hội thoại riêng theo renter + tin; trả `{ conversationId, conversation, created }`. Tạo mới transactionally thêm một `listing_card` snapshot và câu chào mẫu; lặp lại trả `created:false`, không gửi lại. Tin hidden/locked/hết phòng chỉ cho phép mở hội thoại đã tồn tại |
+| POST | `/chat/conversations/appointment` | R, L (bên của lịch) | Body: `appointmentId`. Mở đúng hội thoại theo cặp renter/listing; nếu chưa có thì tạo transactionally với system entry, không giả lập tin của renter và không gửi lại listing card |
+| POST | `/listings/:id/conversations` | R | Alias tương thích cho mở/lấy hội thoại landlord |
+| GET | `/chat/conversations` | R, L | Query: `type=landlord, listingId, page=1, limit=20` (tối đa 50). Sắp theo `lastMessageAt` giảm dần; trả đối phương, tin liên quan, `lastMessage`, `unreadCount` và `meta.unreadCount` tổng |
+| GET | `/chat/conversations/:id` | R, L (thành viên) | Metadata hội thoại dùng cho deep link và hội thoại ngoài trang inbox hiện tại |
+| GET | `/chat/conversations/:id/messages` | A (thành viên) | Cursor: `before=<messageId>&limit=30` (tối đa 100); kết quả mới nhất trước, thứ tự ổn định theo thời gian và ID |
+| POST | `/chat/conversations/:id/messages` | R, L (thành viên) | Body: `content` (1–4000 ký tự sau chuẩn hóa), giới hạn 30 tin/phút/tài khoản; dùng khi gửi REST hoặc dự phòng Socket |
+| POST | `/chat/conversations/:id/read` | R, L (thành viên) | Đánh dấu đã đọc đến thời điểm hiện tại và phát `message:read` |
 | POST | `/chat/conversations/:id/rate` | A | Body: `satisfaction` (1–5) sau khi CSKH đóng |
+
+Tin nhắn landlord có `type=text|listing_card|system`; `listing_card.listingSnapshot` giữ `listingId, title, price, area, address, areaName, imageUrl, roomStatus` tại thời điểm gửi. Conversation lưu `lastMessage`, `lastMessageAt` và `readState[{userId,lastReadAt}]`. Tài khoản khóa không gửi được; chủ trọ không thể nhắn chính mình; người ngoài bị từ chối ở REST và Socket.
+
+Socket.IO: client xác thực JWT và tự vào `user:<id>`. Sự kiện client `conversation:join`, `conversation:leave`, `message:send`, `typing:start`, `typing:stop`; server phát `message:new`, `conversation:updated`, `message:read`, `typing:start`, `typing:stop`. Việc join/typing kiểm tra thành viên. Tin mới khi người nhận không đang xem hội thoại tạo hoặc gộp notification chưa đọc `chat_new_message` theo conversation.
 
 ### 8.2. CSKH
 

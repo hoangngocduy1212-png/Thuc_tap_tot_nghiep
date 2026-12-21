@@ -10,7 +10,7 @@ export const NOTIFICATION_TYPE_LABELS = {
   appointment_expired: 'Lịch hẹn hết hạn',
   appointment_need_result: 'Cần chốt kết quả',
   appointment_unconfirmed: 'Lịch không xác nhận',
-  tenancy_invited: 'Lời mời thuê',
+  tenancy_invited: 'Lời mời phòng đang thuê',
   tenancy_confirmed: 'Xác nhận thuê',
   post_liked: 'Lượt thích mới',
   post_commented: 'Bình luận mới',
@@ -19,6 +19,7 @@ export const NOTIFICATION_TYPE_LABELS = {
   report_escalated: 'Báo cáo được chuyển cấp',
   report_resolved: 'Báo cáo đã xử lý',
   conversation_waiting: 'Hội thoại cần hỗ trợ',
+  chat_new_message: 'Tin nhắn mới',
 } as const;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPE_LABELS;
@@ -28,7 +29,7 @@ export const NOTIFICATION_TYPE_ICONS: Record<NotificationType, 'calendar' | 'clo
   appointment_new: 'calendar', appointment_updated: 'calendar', appointment_reminder: 'clock', appointment_deadline: 'clock',
   appointment_expired: 'clock', appointment_need_result: 'check', appointment_unconfirmed: 'bell',
   tenancy_invited: 'calendar', tenancy_confirmed: 'check', post_liked: 'bell', post_commented: 'message', comment_replied: 'message',
-  report_new: 'bell', report_escalated: 'bell', report_resolved: 'check', conversation_waiting: 'message',
+  report_new: 'bell', report_escalated: 'bell', report_resolved: 'check', conversation_waiting: 'message', chat_new_message: 'message',
 };
 
 export interface NotificationItem {

@@ -39,6 +39,9 @@ export const ERROR_CODES = {
 
   // Hội thoại
   DIRECTIONS_UNAVAILABLE: 'DIRECTIONS_UNAVAILABLE',
+
+  // Xác nhận thuê
+  TENANCY_ALREADY_EXISTS: 'TENANCY_ALREADY_EXISTS',
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

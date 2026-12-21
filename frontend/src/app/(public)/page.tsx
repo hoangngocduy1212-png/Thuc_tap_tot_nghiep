@@ -168,13 +168,13 @@ export default function HomePage() {
                   position: [listing.location.coordinates[1], listing.location.coordinates[0]],
                 }))}
               />
-              <a href="/search?view=map" aria-label="Mở bản đồ tìm phòng" className="absolute inset-0 z-[450] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-300" />
+              <Link href="/search?view=map" aria-label="Mở bản đồ tìm phòng" className="absolute inset-0 z-[450] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-300" />
               {locationState === 'prompt' && <button type="button" onClick={(event) => { event.stopPropagation(); requestLocation(); }} className="absolute bottom-10 left-3 z-[500] rounded-lg bg-white px-3 py-2 text-[11px] font-bold text-ink shadow-lg hover:text-vinrent">Bật vị trí của tôi</button>}
               {locationState === 'failed' && <div className="absolute bottom-10 left-3 z-[500] flex items-center gap-2 rounded-lg bg-white/95 px-2 py-1.5 text-[11px] text-gray-700 shadow-lg">
                 <span>Chưa lấy được vị trí</span>
                 <button type="button" onClick={(event) => { event.stopPropagation(); requestLocation(); }} className="rounded-md bg-vinrent px-2 py-1 font-bold text-white hover:bg-red-700">Thử lại</button>
               </div>}
-              <a href="/search?view=map" className="absolute bottom-3 right-3 z-[500] rounded-lg bg-white/95 px-3 py-2 text-[11px] font-bold text-vinrent">Mở bản đồ <span aria-hidden="true">↗</span></a>
+              <Link href="/search?view=map" className="absolute bottom-3 right-3 z-[500] rounded-lg bg-white/95 px-3 py-2 text-[11px] font-bold text-vinrent">Mở bản đồ <span aria-hidden="true">↗</span></Link>
             </div>
             {locationState === 'checking' && <p className="mt-1 text-[10px] text-white/70">Đang xác định vị trí...</p>}
           </div>

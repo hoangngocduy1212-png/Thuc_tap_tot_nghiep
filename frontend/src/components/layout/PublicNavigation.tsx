@@ -7,14 +7,17 @@ import { Logo } from '@/features/auth/components/Logo';
 import { getCurrentUser } from '@/features/auth/api/auth.api';
 import { useAuthStore } from '@/store/authStore';
 import { NotificationBell } from './NotificationBell';
+import { getConversations } from '@/features/chat/api/chat.api';
+import { useChatStore } from '@/store/chatStore';
+import { connectNotificationSocket, disconnectNotificationSocket } from '@/lib/socket';
 
 const personalRoutes = {
   renter: [
-    ['Lịch hẹn', '/me/appointments'], ['Lịch sử xem', '/me/history'], ['Đánh giá', '/me/reviews'],
-    ['Lời mời thuê', '/me/tenancies'], ['Bài ở ghép của tôi', '/me/roommate-posts'],
+    ['Tin nhắn', '/me/chat'], ['Lịch hẹn', '/me/appointments'], ['Lịch sử xem', '/me/history'], ['Đánh giá', '/me/reviews'],
+    ['Phòng đang thuê', '/me/tenancies'], ['Bài ở ghép của tôi', '/me/roommate-posts'],
   ],
   landlord: [
-    ['Lịch hẹn', '/landlord/appointments'], ['Người thuê', '/landlord/tenants'],
+    ['Tin nhắn', '/landlord/chat'], ['Lịch hẹn', '/landlord/appointments'], ['Người thuê', '/landlord/tenants'],
   ],
   cskh: [['Hội thoại CSKH', '/cskh/conversations'], ['Báo cáo', '/cskh/reports']],
   admin: [['Quản trị tin đăng', '/admin/listings'], ['Quản trị người dùng', '/admin/users']],
@@ -27,6 +30,8 @@ export function PublicNavigation() {
   const token = useAuthStore((state) => state.token);
   const setSession = useAuthStore((state) => state.setSession);
   const clearSession = useAuthStore((state) => state.clearSession);
+  const chatUnread = useChatStore((state) => state.unreadCount);
+  const setChatUnread = useChatStore((state) => state.setUnreadCount);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -37,7 +42,25 @@ export function PublicNavigation() {
     });
   }, [clearSession, setSession, user]);
 
+  useEffect(() => {
+    if (!token || (user?.role !== 'renter' && user?.role !== 'landlord')) return;
+    const refreshChatCount = () => getConversations({ limit: 50 }).then((result) => setChatUnread(result.meta.unreadCount)).catch(() => undefined);
+    void refreshChatCount();
+    const socket = connectNotificationSocket(token);
+    const onConversationUpdated = () => { void refreshChatCount(); };
+    const onNotificationNew = (notification: { type?: string }) => {
+      if (notification.type === 'chat_new_message') void refreshChatCount();
+    };
+    socket.on('conversation:updated', onConversationUpdated);
+    socket.on('notification:new', onNotificationNew);
+    return () => {
+      socket.off('conversation:updated', onConversationUpdated);
+      socket.off('notification:new', onNotificationNew);
+    };
+  }, [setChatUnread, token, user?.role]);
+
   function signOut() {
+    disconnectNotificationSocket();
     clearSession();
     setMenuOpen(false);
     router.replace('/');
@@ -55,11 +78,15 @@ export function PublicNavigation() {
         {user?.role === 'renter' && <>
           <Link href="/me/saved" className={`hidden lg:block ${navClass('/me/saved')}`}>Đã lưu</Link>
           <Link href="/me/appointments" className={`hidden lg:block ${navClass('/me/appointments')}`}>Lịch hẹn</Link>
-          <Link href="/me/chat" className={`hidden xl:block ${navClass('/me/chat')}`}>Tin nhắn</Link>
+          <Link href="/me/chat" className={`hidden xl:block ${navClass('/me/chat')}`}>
+            Tin nhắn{chatUnread > 0 && <span className="ml-1 inline-grid h-4 min-w-4 place-items-center rounded-full bg-vinrent px-1 align-middle text-[9px] font-bold text-white">{chatUnread > 99 ? '99+' : chatUnread}</span>}
+          </Link>
         </>}
         {user?.role === 'landlord' && <>
           <Link href="/landlord/listings" className={navClass('/landlord/listings')}>Quản lý tin</Link>
-          <Link href="/landlord/chat" className="hidden lg:block whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-gray-700 hover:text-vinrent">Tin nhắn</Link>
+          <Link href="/landlord/chat" className={`hidden lg:block ${navClass('/landlord/chat')}`}>
+            Tin nhắn{chatUnread > 0 && <span className="ml-1 inline-grid h-4 min-w-4 place-items-center rounded-full bg-vinrent px-1 align-middle text-[9px] font-bold text-white">{chatUnread > 99 ? '99+' : chatUnread}</span>}
+          </Link>
           <Link href="/landlord/listings/new" className="ml-1 whitespace-nowrap rounded-lg bg-vinrent px-3 py-2 text-[12px] font-bold text-white hover:bg-red-700">Đăng tin</Link>
         </>}
       </nav>

@@ -1,1 +1,5 @@
-export default function RenterChatPage() { return <main className="p-6">Chat</main>; }
+import { ChatWorkspace } from '@/features/chat/components/ChatWorkspace';
+
+export default function RenterChatPage() {
+	return <ChatWorkspace role="renter" />;
+}

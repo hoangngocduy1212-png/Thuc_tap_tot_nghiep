@@ -49,7 +49,7 @@ export const ROOMMATE_STATUS = ['looking', 'filled', 'closed', 'hidden'] as cons
 // ---- Chat ----
 export const CONVERSATION_TYPE = ['bot', 'cskh', 'landlord', 'roommate'] as const;
 export const CONVERSATION_STATUS = ['bot', 'waiting_cskh', 'cskh_handling', 'open', 'closed'] as const;
-export const SENDER_TYPE = ['user', 'guest', 'bot', 'cskh'] as const;
+export const SENDER_TYPE = ['user', 'guest', 'bot', 'cskh', 'system'] as const;
 
 // ---- Báo cáo ----
 export const REPORT_TARGET = ['listing', 'review', 'roommatePost', 'comment'] as const;
@@ -69,5 +69,5 @@ export const NOTIFICATION_TYPE = [
   'tenancy_invited', 'tenancy_confirmed',
   'post_liked', 'post_commented', 'comment_replied',
   'report_new', 'report_escalated', 'report_resolved',
-  'conversation_waiting',
+  'conversation_waiting', 'chat_new_message',
 ] as const;

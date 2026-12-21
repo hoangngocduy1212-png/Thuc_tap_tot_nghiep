@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { openLandlordConversation } from '@/features/chat/api/chat.api';
+import Image from 'next/image';
+import { openAppointmentConversation, openLandlordConversation } from '@/features/chat/api/chat.api';
 import { getListingReviewEligibility } from '@/features/listings/api/listings.api';
 import { formatAppointmentDateTime, formatVnd } from '@/lib/formatters';
 import type { AppointmentAction } from '@/features/appointments/api/appointments.api';
@@ -101,15 +102,14 @@ export function AppointmentCard({ appointment, role, now, busy, highlighted, onA
   }, [appointment._id, busy, closeDialog, dialog, nearAppointment, onAction]);
 
   async function messageOtherParty() {
-    if (role === 'landlord') {
-      window.location.assign('/landlord/chat');
-      return;
-    }
     if (!listingId || chatBusy) return;
     setChatBusy(true);
     try {
-      const conversation = await openLandlordConversation(listingId);
-      window.location.assign(`/me/chat?conversationId=${encodeURIComponent(conversation.id)}`);
+      const conversation = role === 'renter'
+        ? await openLandlordConversation(listingId)
+        : await openAppointmentConversation(appointment._id);
+      const base = role === 'landlord' ? '/landlord/chat' : '/me/chat';
+      window.location.assign(`${base}/${encodeURIComponent(conversation.id)}${conversation.created ? '?focus=1' : ''}`);
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Không thể mở hội thoại.');
     } finally {
@@ -124,8 +124,8 @@ export function AppointmentCard({ appointment, role, now, busy, highlighted, onA
   return <article id={`appointment-${appointment._id}`} className={`rounded-xl border bg-white p-4 transition ${role === 'renter' ? '' : 'shadow-[0_4px_18px_rgba(15,23,42,.04)] sm:p-5'} ${highlighted ? 'border-amber-400 ring-2 ring-amber-200' : 'border-gray-200'}`}>
     <div className="grid gap-4 sm:grid-cols-[112px_minmax(0,1fr)]">
       {listingId && canBrowseListing ? <Link href={`/listings/${listingId}`} aria-label={`Mở tin ${listing?.title ?? 'phòng trọ'}`} className="block h-28 overflow-hidden rounded-lg bg-gray-100 sm:h-24">
-        <img src={image} alt={listing?.title ?? 'Ảnh phòng trọ'} className="h-full w-full object-cover" />
-      </Link> : <div className="h-28 overflow-hidden rounded-lg bg-gray-100 sm:h-24"><img src={image} alt="Ảnh phòng trọ" className="h-full w-full object-cover" /></div>}
+        <Image src={image} alt={listing?.title ?? 'Ảnh phòng trọ'} className="h-full w-full object-cover" width={112} height={112} />
+      </Link> : <div className="h-28 overflow-hidden rounded-lg bg-gray-100 sm:h-24"><Image src={image} alt="Ảnh phòng trọ" className="h-full w-full object-cover" width={112} height={112} /></div>}
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

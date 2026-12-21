@@ -29,6 +29,7 @@ export interface PublicListing {
   ownerId?: string;
   pendingRevision?: Record<string, unknown> | null;
   createdAt?: string;
+  activeTenancy?: { _id: string; respondedAt?: string };
 }
 
 export interface PublicListingPin {

@@ -17,6 +17,7 @@ import { User } from '../users/user.model';
 import { recordAudit } from '../users/users.service';
 import { Listing } from './listing.model';
 import type { IListing } from './listing.model';
+import { Tenancy } from '../tenancies/tenancy.model';
 import type { CreateListingInput, PublicListingQuery } from './listings.validation';
 
 const PUBLIC_LISTING_INDEX = 'status_1_roomStatus_1_deletedAt_1_createdAt_-1';
@@ -305,19 +306,32 @@ export async function listPublicListings(query: PublicListingQuery, mapLimit = f
 }
 
 export async function getPublicListing(id: string, viewer?: { id: string; role: string }) {
-	const listing = await Listing.findOne({ _id: id, status: PUBLIC_STATUS, deletedAt: null })
+	let listing = await Listing.findOne({ _id: id, deletedAt: null }).select('-__v').lean();
+	if (!listing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy tin đăng');
+
+	let activeTenancy: { _id: string; respondedAt?: Date } | null = null;
+	if (viewer?.role === 'renter') {
+		const tenancy = await Tenancy.findOne({ listingId: id, renterId: viewer.id, status: 'active' }).select('_id respondedAt').lean();
+		if (tenancy) activeTenancy = { _id: String(tenancy._id), ...(tenancy.respondedAt ? { respondedAt: tenancy.respondedAt } : {}) };
+	}
+
+	if (listing.status !== PUBLIC_STATUS && !activeTenancy) {
+		throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy tin đăng');
+	}
+
+	const populated = await Listing.findById(listing._id)
 		.select('-__v')
 		.populate({ path: 'ownerId', select: viewer ? 'name phone' : 'name' })
 		.lean();
-	if (!listing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy tin đăng');
+	if (!populated) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy tin đăng');
 
-	const owner = listing.ownerId as unknown as { name?: string; phone?: string };
-	const { ownerId: _ownerId, ...fields } = listing;
+	const owner = populated.ownerId as unknown as { name?: string; phone?: string };
+	const { ownerId: _ownerId, ...fields } = populated;
 	if (viewer?.role === SELF_REGISTER_ROLES[0]) {
 		try {
 			await ViewHistory.updateOne(
-				{ userId: viewer.id, listingId: listing._id },
-				{ $set: { viewedAt: new Date() }, $setOnInsert: { userId: viewer.id, listingId: listing._id } },
+				{ userId: viewer.id, listingId: populated._id },
+				{ $set: { viewedAt: new Date() }, $setOnInsert: { userId: viewer.id, listingId: populated._id } },
 				{ upsert: true },
 			);
 		} catch {
@@ -326,11 +340,12 @@ export async function getPublicListing(id: string, viewer?: { id: string; role: 
 	}
 	return {
 		...fields,
-		_id: String(listing._id),
+		_id: String(populated._id),
 		ownerId: typeof _ownerId === 'object' && _ownerId && '_id' in _ownerId
 			? String((_ownerId as { _id: unknown })._id)
 			: String(_ownerId),
 		owner: { name: owner?.name ?? null, ...(viewer ? { phone: owner?.phone ?? null } : {}) },
+		...(activeTenancy ? { activeTenancy } : {}),
 	};
 }
 
