@@ -7,3 +7,4 @@ dist/
 *.log
 backend/scripts/data/osm-cache/
 frontend/.next-chat-smoke/
+.next*/
