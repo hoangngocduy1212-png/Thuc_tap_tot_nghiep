@@ -12,7 +12,7 @@ export const messagesQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(30),
 });
 export const conversationsQuerySchema = z.object({
-  type: z.enum(['landlord']).optional(),
+  type: z.enum(['landlord', 'roommate', 'all']).optional(),
   listingId: objectIdSchema.optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(50).default(20),

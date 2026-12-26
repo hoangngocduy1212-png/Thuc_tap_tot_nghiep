@@ -140,7 +140,7 @@ export function ChatWorkspace({ role, conversationId }: { role: ChatRole; conver
     return conversations.filter((conversation) => {
       if (listingFilter && conversation.listing?.id !== listingFilter) return false;
       if (!needle) return true;
-      return `${conversation.otherParticipant?.name ?? ''} ${conversation.listing?.title ?? ''}`.toLocaleLowerCase('vi').includes(needle);
+      return `${conversation.otherParticipant?.name ?? ''} ${conversation.listing?.title ?? ''} ${conversation.roommatePost?.title ?? ''}`.toLocaleLowerCase('vi').includes(needle);
     });
   }, [conversations, listingFilter, search]);
   const latestListingCard = [...messages].reverse().find((message) => message.type === 'listing_card' && message.listingSnapshot);
@@ -149,6 +149,7 @@ export function ChatWorkspace({ role, conversationId }: { role: ChatRole; conver
   const otherStatusLocked = activeConversation?.otherParticipant?.status === 'locked';
   const accountLocked = user?.status === 'locked' || lockedByServer;
   const canOpenListing = Boolean(currentListing && !currentListing.deleted && currentListing.status === 'approved');
+  const canOpenRoommatePost = Boolean(activeConversation?.roommatePost?.id && !activeConversation.roommatePost.deleted);
   const otherReadState = activeConversation?.readState?.find((state) => state.userId !== user?.id);
   const lastMine = [...displayMessages].reverse().find((message) => message.senderId === user?.id && message.delivery !== 'failed');
   const lastMineSeen = Boolean(lastMine && otherReadState?.lastReadAt && new Date(otherReadState.lastReadAt).getTime() >= new Date(lastMine.createdAt).getTime());
@@ -174,7 +175,7 @@ export function ChatWorkspace({ role, conversationId }: { role: ChatRole; conver
   const refreshInbox = useCallback(async () => {
     setInboxError('');
     try {
-      const result = await getConversations({ page: 1, limit: CHAT_CONFIG.inboxPageSize, ...(listingFilter ? { listingId: listingFilter } : {}) });
+      const result = await getConversations({ page: 1, limit: CHAT_CONFIG.inboxPageSize, type: 'all', ...(listingFilter ? { listingId: listingFilter } : {}) });
       setInbox(result.conversations, result.meta.unreadCount);
       setInboxPage(1);
       setInboxTotal(result.meta.total);
@@ -500,15 +501,16 @@ export function ChatWorkspace({ role, conversationId }: { role: ChatRole; conver
         <header className="flex min-h-[62px] items-center gap-3 border-b border-gray-100 px-3 py-2.5 sm:px-5">
           <button type="button" aria-label="Quay lại danh sách tin nhắn" onClick={() => router.push(role === 'landlord' ? '/landlord/chat' : '/me/chat')} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-600 lg:hidden">←</button>
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-50 text-sm font-extrabold text-vinrent">{activeConversation.otherParticipant?.name?.trim().charAt(0).toUpperCase() ?? '?'}</span>
-          <div className="min-w-0 flex-1"><h2 className="truncate text-[14px] font-extrabold text-gray-900">{activeConversation.otherParticipant?.name ?? 'Tài khoản'}</h2><p className="truncate text-[11px] text-gray-500">{activeConversation.listing?.title ?? 'Tin không còn hiển thị'}</p></div>
+          <div className="min-w-0 flex-1"><h2 className="truncate text-[14px] font-extrabold text-gray-900">{activeConversation.otherParticipant?.name ?? 'Tài khoản'}</h2><p className="truncate text-[11px] text-gray-500">{activeConversation.roommatePost?.title ?? activeConversation.listing?.title ?? 'Tin không còn hiển thị'}</p></div>
+          {canOpenRoommatePost && <Link href={`/roommates/${activeConversation.roommatePost?.id}`} aria-label="Xem bài ở ghép" className="hidden h-9 items-center rounded-lg border border-gray-200 px-3 text-[11px] font-bold text-gray-700 hover:border-red-200 hover:text-vinrent sm:inline-flex">Xem bài</Link>}
           {canOpenListing && <Link href={`/listings/${activeConversation.listing?.id}`} aria-label="Xem tin phòng" className="hidden h-9 items-center rounded-lg border border-gray-200 px-3 text-[11px] font-bold text-gray-700 hover:border-red-200 hover:text-vinrent sm:inline-flex">Xem tin</Link>}
         </header>
-        <div className="flex min-h-[58px] items-center gap-3 border-b border-gray-100 bg-gray-50/70 px-3 py-2 sm:px-5">
+        {activeConversation.type === 'roommate' ? <div className="flex min-h-[58px] items-center justify-between gap-3 border-b border-gray-100 bg-gray-50/70 px-3 py-2 sm:px-5"><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wide text-vinrent">Hội thoại ở ghép</p><p className="truncate text-[12px] font-bold text-gray-800">{activeConversation.roommatePost?.title ?? 'Bài đăng không còn hiển thị'}</p></div>{canOpenRoommatePost && <Link href={`/roommates/${activeConversation.roommatePost?.id}`} className="grid h-9 shrink-0 place-items-center rounded-md border border-gray-200 bg-white px-3 text-[11px] font-bold text-gray-700 hover:border-red-200 hover:text-vinrent">Xem bài</Link>}</div> : <div className="flex min-h-[58px] items-center gap-3 border-b border-gray-100 bg-gray-50/70 px-3 py-2 sm:px-5">
           <span className="relative h-11 w-16 shrink-0 overflow-hidden rounded-md bg-gray-200">{(listingSnapshot?.imageUrl || activeConversation.listing?.imageUrl) && <Image src={listingSnapshot?.imageUrl || activeConversation.listing?.imageUrl || ''} alt="" fill sizes="64px" unoptimized className="object-cover" />}</span>
           <div className="min-w-0 flex-1"><p className="truncate text-[12px] font-extrabold text-gray-800">{listingSnapshot?.title ?? activeConversation.listing?.title ?? 'Tin phòng đã bị gỡ'}</p><p className="mt-0.5 truncate text-[11px] text-gray-600">{formatVnd(listingSnapshot?.price ?? activeConversation.listing?.price)} / tháng · {listingSnapshot?.area ?? activeConversation.listing?.area ?? '—'} m² · {listingSnapshot?.areaName ?? activeConversation.listing?.address ?? ''}</p></div>
           <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${activeConversation.listing?.roomStatus === 'available' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{activeConversation.listing?.roomStatus === 'available' ? 'Còn phòng' : 'Hết phòng'}</span>
           {canOpenListing && <Link href={`/listings/${activeConversation.listing?.id}`} aria-label="Mở thông tin phòng" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-gray-200 bg-white text-gray-600 sm:hidden">↗</Link>}
-        </div>
+        </div>}
         {!connected && <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-[10px] font-semibold text-amber-800">Đang kết nối lại...</div>}
         {accountLocked && <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-[11px] text-amber-900">Tài khoản của bạn đang bị khóa, không thể gửi tin nhắn.</div>}
         {otherStatusLocked && <div role="status" className="border-b border-gray-200 bg-gray-50 px-4 py-2 text-center text-[11px] text-gray-600">Không thể nhắn tin với tài khoản này.</div>}
@@ -585,7 +587,7 @@ const ConversationRow = memo(function ConversationRow({
     <span className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full font-extrabold ${conversation.unreadCount ? 'bg-red-100 text-vinrent' : 'bg-gray-100 text-gray-600'}`}>{name.trim().charAt(0).toUpperCase()}</span>
     <span className="min-w-0 flex-1">
       <span className="flex items-center justify-between gap-2"><span className={`truncate text-[13px] ${conversation.unreadCount ? 'font-extrabold text-gray-900' : 'font-bold text-gray-800'}`}>{name}</span><span className={`shrink-0 text-[10px] ${conversation.unreadCount ? 'font-semibold text-vinrent' : 'text-gray-400'}`}>{formatChatListTime(conversation.lastMessageAt)}</span></span>
-      <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-gray-500"><span className="h-5 w-7 shrink-0 overflow-hidden rounded bg-gray-100">{conversation.listing?.imageUrl && <Image src={conversation.listing.imageUrl} alt="" width={28} height={20} unoptimized className="h-full w-full object-cover" />}</span><span className="truncate">{conversation.listing?.title ?? 'Tin không còn hiển thị'}</span></span>
+      <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-gray-500"><span className="h-5 w-7 shrink-0 overflow-hidden rounded bg-gray-100">{conversation.listing?.imageUrl && <Image src={conversation.listing.imageUrl} alt="" width={28} height={20} unoptimized className="h-full w-full object-cover" />}</span><span className="truncate">{conversation.roommatePost?.title ?? conversation.listing?.title ?? 'Tin không còn hiển thị'}</span></span>
       <span className={`mt-1 block truncate text-[11px] ${conversation.unreadCount ? 'font-bold text-gray-800' : 'text-gray-500'}`}>{displayPreview(conversation, userId)}</span>
     </span>
     {conversation.unreadCount > 0 && <span aria-label={`${conversation.unreadCount} tin chưa đọc`} className="h-2.5 w-2.5 shrink-0 rounded-full bg-vinrent" />}

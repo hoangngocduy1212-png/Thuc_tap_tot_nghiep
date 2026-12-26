@@ -12,7 +12,12 @@ export async function openAppointmentConversation(appointmentId: string): Promis
   return { id: data.data.conversationId, created: data.data.created };
 }
 
-export async function getConversations(params: { page?: number; limit?: number; listingId?: string } = {}): Promise<ChatListResult> {
+export async function openRoommateConversation(postId: string): Promise<{ id: string; created: boolean }> {
+  const { data } = await apiClient.post<ApiSuccess<{ conversationId: string; conversation: ChatConversation; created: boolean }>>(`/roommate-posts/${postId}/conversation`);
+  return { id: data.data.conversationId, created: data.data.created };
+}
+
+export async function getConversations(params: { page?: number; limit?: number; listingId?: string; type?: 'landlord' | 'roommate' | 'all' } = {}): Promise<ChatListResult> {
   const { data } = await apiClient.get<ApiSuccess<ChatConversation[]> & { meta?: ChatListResult['meta'] }>('/chat/conversations', { params: { type: 'landlord', page: 1, limit: 30, ...params } });
   return { conversations: data.data, meta: data.meta ?? { page: 1, limit: 30, total: data.data.length, unreadCount: 0 } };
 }

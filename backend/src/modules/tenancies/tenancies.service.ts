@@ -68,7 +68,7 @@ export async function revokeTenancy(landlordId: string, tenancyId: string) {
     if (!tenancy) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy phòng đang thuê');
     tenancy.status = 'revoked'; tenancy.revokedAt = new Date(); await tenancy.save({ session });
     await RoommatePost.updateMany({ tenancyId: tenancy._id, status: { $in: ['looking'] } }, { $set: { status: 'closed' } }, { session });
-    const notification = await createNotification({ userId: tenancy.renterId, type: 'tenancy_confirmed', title: 'Quyền thuê đã kết thúc', message: 'Chủ trọ đã thu hồi xác nhận thuê phòng.', refType: 'tenancy', refId: tenancy.listingId, session });
+    const notification = await createNotification({ userId: tenancy.renterId, type: 'tenancy_revoked', title: 'Xác nhận thuê đã bị thu hồi', message: 'Chủ trọ đã thu hồi xác nhận thuê phòng. Các bài ở ghép đang tìm người đã tự đóng.', refType: 'tenancy', refId: tenancy._id, session });
     await publishNotification(notification);
     return tenancy.toObject();
   });

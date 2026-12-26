@@ -1,1 +1,9 @@
-export default function RoommateDetailPage() { return <main className="p-6">Chi tiết bài ở ghép</main>; }
+'use client';
+
+import { useParams } from 'next/navigation';
+import { RoommateDetailWorkspace } from '@/features/roommate/components/RoommateDetailWorkspace';
+
+export default function LegacyRoommateDetailPage() {
+	const { id } = useParams<{ id: string }>();
+	return <RoommateDetailWorkspace id={id} />;
+}

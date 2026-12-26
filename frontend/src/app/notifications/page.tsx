@@ -63,7 +63,7 @@ function notificationHref(notification: NotificationItem, role: AuthRole): strin
   if (notification.refType === 'tenancy') return role === 'landlord' ? '/landlord/tenants' : '/me/tenancies';
   if (notification.refType === 'review') return role === 'renter' ? '/me/reviews' : '/landlord/listings';
   if (notification.refType === 'report') return role === 'cskh' ? '/cskh/reports' : role === 'admin' ? '/admin/reports' : '/notifications';
-  if (notification.refType === 'roommate') return notification.refId ? `/roommate/${notification.refId}` : '/roommate';
+  if (notification.refType === 'roommate') return notification.refId ? `/roommates/${notification.refId}` : '/roommates';
   if (notification.refType === 'conversation') return role === 'landlord' ? '/landlord/chat' : role === 'renter' ? '/me/chat' : role === 'cskh' ? '/cskh/conversations' : '/notifications';
   return '/notifications';
 }

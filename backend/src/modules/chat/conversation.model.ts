@@ -40,6 +40,7 @@ conversationSchema.index({ guestSessionId: 1 }, { sparse: true });
 conversationSchema.index({ listingId: 1 }, { sparse: true });
 conversationSchema.index({ postId: 1 }, { sparse: true });
 conversationSchema.index({ participantKey: 1 }, { unique: true, partialFilterExpression: { type: 'landlord', participantKey: { $exists: true } } });
+conversationSchema.index({ postId: 1, participantKey: 1 }, { unique: true, name: 'roommate_post_participant_unique', partialFilterExpression: { type: 'roommate', participantKey: { $exists: true } } });
 
 export type IConversation = InferSchemaType<typeof conversationSchema>;
 export const Conversation = model('Conversation', conversationSchema);

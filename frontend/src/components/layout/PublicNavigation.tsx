@@ -44,7 +44,7 @@ export function PublicNavigation() {
 
   useEffect(() => {
     if (!token || (user?.role !== 'renter' && user?.role !== 'landlord')) return;
-    const refreshChatCount = () => getConversations({ limit: 50 }).then((result) => setChatUnread(result.meta.unreadCount)).catch(() => undefined);
+    const refreshChatCount = () => getConversations({ limit: 50, type: 'all' }).then((result) => setChatUnread(result.meta.unreadCount)).catch(() => undefined);
     void refreshChatCount();
     const socket = connectNotificationSocket(token);
     const onConversationUpdated = () => { void refreshChatCount(); };
@@ -74,7 +74,7 @@ export function PublicNavigation() {
       <Logo />
       <nav aria-label="Điều hướng chính" className="flex min-w-0 items-center gap-1 overflow-x-auto">
         <Link href="/search" className={navClass('/search')}>Tìm phòng</Link>
-        <Link href="/roommate" className={navClass('/roommate')}>Ở ghép</Link>
+        <Link href="/roommates" className={navClass('/roommates')}>Ở ghép</Link>
         {user?.role === 'renter' && <>
           <Link href="/me/saved" className={`hidden lg:block ${navClass('/me/saved')}`}>Đã lưu</Link>
           <Link href="/me/appointments" className={`hidden lg:block ${navClass('/me/appointments')}`}>Lịch hẹn</Link>

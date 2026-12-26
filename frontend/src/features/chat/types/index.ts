@@ -25,14 +25,16 @@ export interface ChatMessage {
 
 export interface ChatConversation {
 	_id: string;
-	type: 'landlord';
+	type: 'landlord' | 'roommate';
 	participantIds: string[];
-	listingId: string;
+	listingId?: string;
+	postId?: string;
 	lastMessage?: { type: ChatMessageType; content: string; senderId?: string };
 	lastMessageAt?: string;
 	readState?: Array<{ userId: string; lastReadAt: string }>;
 	otherParticipant: { id: string; name: string; status: 'active' | 'locked'; role: 'renter' | 'landlord' } | null;
 	listing: { id: string; title: string; imageUrl: string; status: string; roomStatus: 'available' | 'full'; deleted: boolean; price?: number; area?: number; address?: string } | null;
+	roommatePost?: { id: string; title: string; deleted: boolean } | null;
 	unreadCount: number;
 }
 

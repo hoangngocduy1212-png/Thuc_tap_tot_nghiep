@@ -9,6 +9,7 @@ import { Notification } from '../notifications/notification.model';
 import { withTransaction } from '../../utils/transaction';
 import { Conversation } from './conversation.model';
 import { Message } from './message.model';
+import { RoommatePost } from '../roommate/roommatePost.model';
 
 export type ChatRealtimeEvent =
   | { type: 'message:new'; conversationId: string; message: unknown; recipientIds: string[] }
@@ -147,9 +148,48 @@ export async function openAppointmentConversation(userId: string, appointmentId:
   }
 }
 
+export async function openRoommateConversation(userId: string, postId: string) {
+  const post = await RoommatePost.findOne({ _id: postId, deletedAt: null }).select('authorId title').lean();
+  if (!post) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Không tìm thấy bài ở ghép');
+  const landlordId = String(post.authorId);
+  if (landlordId === userId) throw new AppError(403, ERROR_CODES.FORBIDDEN_ROLE, 'Bạn không thể nhắn tin cho chính mình');
+  const key = `${postId}:${userId}:${landlordId}`;
+  const existing = await Conversation.findOne({ type: 'roommate', postId, participantKey: key }).lean();
+  if (existing) return { conversation: existing, created: false };
+  const participantIds = [userId, landlordId].map((id) => new Types.ObjectId(id));
+  const createdAt = new Date();
+  try {
+    const conversation = await withTransaction(async (session) => {
+      const [created] = await Conversation.create([{
+        type: 'roommate', postId, participantKey: key, participantIds, status: 'open',
+        lastMessage: { type: 'system', content: `Hội thoại về bài: ${post.title}` },
+        readState: [
+          { userId, lastReadAt: createdAt },
+          { userId: landlordId, lastReadAt: new Date(0) },
+        ],
+      }], { session });
+      const [message] = await Message.create([{
+        conversationId: created._id, senderType: 'system', type: 'system', content: `Hội thoại về bài ở ghép: ${post.title}`,
+      }], { session });
+      created.lastMessageAt = message.createdAt;
+      await created.save({ session });
+      return created.toObject();
+    });
+    const message = await Message.findOne({ conversationId: conversation._id }).sort({ createdAt: -1, _id: -1 }).lean();
+    await publishChatEvent({ type: 'message:new', conversationId: String(conversation._id), message, recipientIds: [landlordId] });
+    return { conversation, created: true };
+  } catch (error: unknown) {
+    if (typeof error === 'object' && error && 'code' in error && (error as { code: unknown }).code === 11000) {
+      const duplicate = await Conversation.findOne({ type: 'roommate', postId, participantKey: key }).lean();
+      if (duplicate) return { conversation: duplicate, created: false };
+    }
+    throw error;
+  }
+}
+
 export async function listConversations(userId: string, query: { type?: string; listingId?: string; page: number; limit: number }) {
   const filter: Record<string, unknown> = { participantIds: userId };
-  if (query.type) filter.type = query.type;
+  if (query.type && query.type !== 'all') filter.type = query.type;
   if (query.listingId) filter.listingId = query.listingId;
   const skip = (query.page - 1) * query.limit;
   const accountFilter = { participantIds: userId };
@@ -186,10 +226,12 @@ export async function listConversations(userId: string, query: { type?: string; 
       otherId ? User.findById(otherId).select('name status role').lean() : null,
       conversation.listingId ? Listing.findById(conversation.listingId).select('title images status roomStatus deletedAt area price address').lean() : null,
     ]);
+    const roommatePost = conversation.postId ? await RoommatePost.findById(conversation.postId).select('title deletedAt').lean() : null;
     return {
       ...conversation,
       otherParticipant: other ? { id: String(other._id), name: other.name, status: other.status, role: other.role } : null,
       listing: listing ? { id: String(conversation.listingId), title: listing.title, imageUrl: listing.images?.[0]?.url ?? '', status: listing.status, roomStatus: listing.roomStatus, deleted: Boolean(listing.deletedAt), price: listing.price, area: listing.area, address: listing.address } : null,
+      roommatePost: roommatePost ? { id: String(conversation.postId), title: roommatePost.title, deleted: Boolean(roommatePost.deletedAt) } : null,
       unreadCount: unreadMap.get(String(conversation._id)) ?? 0,
     };
   }));
@@ -203,12 +245,14 @@ export async function getConversation(conversationId: string, userId: string) {
     otherId ? User.findById(otherId).select('name status role').lean() : null,
     conversation.listingId ? Listing.findById(conversation.listingId).select('title images status roomStatus deletedAt area price address').lean() : null,
   ]);
+  const roommatePost = conversation.postId ? await RoommatePost.findById(conversation.postId).select('title deletedAt').lean() : null;
   const read = conversation.readState?.find((state) => String(state.userId) === userId);
   const unreadCount = await Message.countDocuments({ conversationId, senderId: { $ne: userId }, senderType: { $ne: 'system' }, createdAt: { $gt: read?.lastReadAt ?? new Date(0) } });
   return {
     ...conversation,
     otherParticipant: other ? { id: String(other._id), name: other.name, status: other.status, role: other.role } : null,
     listing: listing ? { id: String(conversation.listingId), title: listing.title, imageUrl: listing.images?.[0]?.url ?? '', status: listing.status, roomStatus: listing.roomStatus, deleted: Boolean(listing.deletedAt), price: listing.price, area: listing.area, address: listing.address } : null,
+    roommatePost: roommatePost ? { id: String(conversation.postId), title: roommatePost.title, deleted: Boolean(roommatePost.deletedAt) } : null,
     unreadCount,
   };
 }

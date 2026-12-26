@@ -1,1 +1,5 @@
-export default function RenterRoommatePostsPage() { return <main className="p-6">Bài ở ghép</main>; }
+import { MyRoommatePostsWorkspace } from '@/features/roommate/components/MyRoommatePostsWorkspace';
+
+export default function RenterRoommatePostsPage() {
+	return <MyRoommatePostsWorkspace />;
+}

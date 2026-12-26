@@ -66,8 +66,8 @@ export const NOTIFICATION_TYPE = [
   'appointment_new', 'appointment_updated',
   'appointment_reminder', 'appointment_deadline', 'appointment_expired',
   'appointment_need_result', 'appointment_unconfirmed',
-  'tenancy_invited', 'tenancy_confirmed',
-  'post_liked', 'post_commented', 'comment_replied',
+  'tenancy_invited', 'tenancy_confirmed', 'tenancy_revoked',
+  'post_liked', 'post_commented', 'comment_replied', 'post_closed',
   'report_new', 'report_escalated', 'report_resolved',
   'conversation_waiting', 'chat_new_message',
 ] as const;

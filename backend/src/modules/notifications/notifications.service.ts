@@ -22,7 +22,7 @@ const DEFAULT_TITLES: Record<(typeof NOTIFICATION_TYPE)[number], string> = {
   listing_submitted: 'Tin đăng mới cần duyệt', appointment_new: 'Lịch hẹn mới', appointment_updated: 'Lịch hẹn đã cập nhật',
   appointment_reminder: 'Nhắc lịch hẹn', appointment_deadline: 'Sắp hết hạn phản hồi', appointment_expired: 'Lịch hẹn hết hạn',
   appointment_need_result: 'Cần chốt kết quả', appointment_unconfirmed: 'Lịch không xác nhận', tenancy_invited: 'Lời mời phòng đang thuê',
-  tenancy_confirmed: 'Xác nhận thuê', post_liked: 'Lượt thích mới', post_commented: 'Bình luận mới', comment_replied: 'Phản hồi bình luận',
+  tenancy_confirmed: 'Xác nhận thuê', tenancy_revoked: 'Xác nhận thuê đã bị thu hồi', post_liked: 'Lượt thích mới', post_commented: 'Bình luận mới', comment_replied: 'Phản hồi bình luận', post_closed: 'Bài ở ghép đã đóng',
   report_new: 'Báo cáo mới', report_escalated: 'Báo cáo được chuyển cấp', report_resolved: 'Báo cáo đã xử lý', conversation_waiting: 'Hội thoại cần hỗ trợ',
   chat_new_message: 'Tin nhắn mới',
 };

@@ -264,18 +264,19 @@ Job nền: `pending` quá 7 ngày → `expired`.
 | --- | --- | --- | --- |
 | GET | `/roommate-posts` | G | Lọc `areaId, minPrice, maxPrice, page`. Chỉ `status=looking` (bài đóng xem được qua `/:id`) |
 | GET | `/roommate-posts/:id` | G | Chi tiết (không số điện thoại, không số phòng) |
-| POST | `/roommate-posts` | R | Cần `tenancyId` `active` của chính mình, nếu không → `403 TENANCY_REQUIRED`. Chặn dãy số điện thoại trong nội dung → `400 PHONE_NUMBER_DETECTED`. Hiển thị ngay, không cần duyệt |
+| POST | `/roommate-posts` | R | Không nhận `tenancyId/listingId`; server tra tenancy `active` gần nhất của tài khoản và lấy khu vực từ listing. Không đủ quyền trả `403 TENANCY_REQUIRED`, `TENANCY_PENDING`, `TENANCY_REJECTED`, `TENANCY_EXPIRED` hoặc `TENANCY_REVOKED`. Chặn số điện thoại → `400 PHONE_NUMBER_DETECTED`. Hiển thị ngay, không cần duyệt |
 | PATCH | `/roommate-posts/:id` | R (chủ bài) | Sửa |
 | POST | `/roommate-posts/:id/close` | R (chủ bài) | → `filled` hoặc `closed` |
 | DELETE | `/roommate-posts/:id` | R (chủ bài) | Xóa mềm |
 | GET | `/me/roommate-posts` | R | Bài của tôi |
+| GET | `/me/roommate-posting` | R | Trạng thái tenancy pending/active để hiển thị quyền đăng bài; POST vẫn tự kiểm tra lại |
 | POST | `/roommate-posts/:id/like` | A | Bật/tắt like (xóa bản ghi khi bỏ). Trả `{ liked, likeCount }`. Bài đóng không nhận like mới |
 | GET | `/roommate-posts/:id/comments` | G | Bình luận gốc + trả lời (một cấp) |
 | POST | `/roommate-posts/:id/comments` | A | Body: `content, parentId?`. Chỉ trả lời bình luận gốc. Tăng `commentCount`, báo chủ bài |
 | PATCH / DELETE | `/comments/:id` | A (tác giả) | Sửa, xóa mềm |
-| POST | `/roommate-posts/:id/conversation` | A | Mở hoặc lấy hội thoại `roommate` với chủ bài |
+| POST | `/roommate-posts/:id/conversation` | A | Mở hoặc lấy hội thoại riêng `roommate` gắn với bài và chủ bài |
 
-Job nền: bài `looking` quá 60 ngày không cập nhật → `closed`.
+Khi truy vấn feed hoặc bài của tôi: bài `looking` quá 60 ngày không cập nhật → `closed`, tạo thông báo `post_closed`.
 
 ---
 
